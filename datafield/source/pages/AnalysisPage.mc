@@ -71,10 +71,12 @@ class AnalysisPage extends Page {
         // --- CP / W' estimate ---
         // The 2 / 5 / 20 min points above produce these two numbers (Engine._updateProfile),
         // so the result of the fit is readable, not just the points that feed it.
+        // The suffix says where each number comes from, so a value typed in the settings is
+        // never mistaken for the estimate: man = settings, auto = fitted on board, def = fallback.
         var fitY = bestY + 16 + 4 * 18 + 6;
         var fitItems = [
-            ["CP", e.cpEff.format("%.0f") + " W"],
-            ["W'", Format.kilojoule(e.wprimeEff)]
+            ["CP " + e.cpSource(), e.cpEff.format("%.0f") + " W"],
+            ["W' " + e.wprimeSource(), Format.kilojoule(e.wprimeEff)]
         ];
         for (var f = 0; f < fitItems.size(); f++) {
             var fy = fitY + f * 16;
