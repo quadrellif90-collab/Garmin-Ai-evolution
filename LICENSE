@@ -1,0 +1,116 @@
+LICENZA PROPRIETARIA — TUTTI I DIRITTI RISERVATI
+PROPRIETARY LICENSE — ALL RIGHTS RESERVED
+
+Copyright (c) 2026 quadrellif90-collab. Tutti i diritti riservati.
+
+-------------------------------------------------------------------------------
+1. OGGETTO
+-------------------------------------------------------------------------------
+
+Questa licenza copre il contenuto del repository "Garmin-Ai-evolution": il codice
+sorgente Monkey C (`datafield/`), il motore di analisi Python (`coach/`), gli script,
+le risorse, la documentazione, i test e i binari compilati (`.prg`), indicati nel
+seguito come "il Software".
+
+Il Software NON è open source. La sua pubblicazione ha la sola finalità di rendere
+trasparente il funzionamento del prodotto e di consentirne la valutazione.
+
+-------------------------------------------------------------------------------
+2. NESSUN DIRITTO CONCESSO
+-------------------------------------------------------------------------------
+
+Nessuna licenza, espressa o implicita, è concessa all'utente. In particolare NON è
+consentito, senza autorizzazione scritta e preventiva del titolare:
+
+  a) copiare, riprodurre, scaricare in modo permanente o archiviare il Software, in
+     tutto o in parte, oltre la copia temporanea necessaria alla sola consultazione;
+  b) modificare, adattare, tradurre, rielaborare il Software o crearne opere derivate;
+  c) distribuire, pubblicare, comunicare al pubblico, mettere a disposizione, vendere,
+     noleggiare, sublicenziare o altrimenti trasferire il Software o parti di esso,
+     anche gratuitamente e anche in forma modificata;
+  d) incorporare il Software, o sue parti, in altri prodotti, applicazioni, servizi,
+     corsi, dataset o repository;
+  e) decompilare, disassemblare, estrarre o ricostruire il codice sorgente dei binari,
+     salvo nei limiti in cui tale limitazione sia vietata dalla legge applicabile;
+  f) utilizzare il Software o sue parti per addestrare, valutare o migliorare modelli
+     di intelligenza artificiale;
+  g) rimuovere, nascondere o alterare avvisi di copyright, di licenza o di paternità;
+  h) utilizzare il nome, il marchio o i loghi del progetto per suggerire approvazione,
+     affiliazione o provenienza non autorizzate.
+
+-------------------------------------------------------------------------------
+3. USI CONSENTITI
+-------------------------------------------------------------------------------
+
+Sono consentiti, senza necessità di autorizzazione:
+
+  a) la lettura, l'esplorazione e la consultazione pubblica del repository tramite
+     GitHub, alle condizioni di servizio della piattaforma;
+  b) la citazione breve di porzioni di codice o di documentazione a fini di critica,
+     recensione, insegnamento o ricerca, con menzione della fonte e dell'autore, nei
+     limiti del diritto di citazione (art. 70 L. 633/1941);
+  c) l'installazione e l'uso personale, non commerciale, dei binari `.prg` pubblicati
+     dal titolare, sui dispositivi del richiedente.
+
+Ogni altro uso è riservato.
+
+-------------------------------------------------------------------------------
+4. DIRITTI MORALI E PATERNITA'
+-------------------------------------------------------------------------------
+
+Il Software è opera dell'ingegno protetta dalla Legge 22 aprile 1941 n. 633, dalla
+Direttiva 2009/24/CE e dalla Convenzione di Berna. La paternità dell'opera e i diritti
+morali restano in capo all'autore e non sono trasferibili.
+
+-------------------------------------------------------------------------------
+5. ESCLUSIONE DI GARANZIA E LIMITAZIONE DI RESPONSABILITA'
+-------------------------------------------------------------------------------
+
+Il Software è fornito "così com'è" ("AS IS"), senza garanzie di alcun tipo, esplicite o
+implicite, incluse, a titolo esemplificativo, garanzie di commerciabilità, idoneità a uno
+scopo particolare, assenza di difetti o non violazione di diritti di terzi.
+
+Il Software non è un dispositivo medico e non fornisce consigli medici: i valori
+fisiologici calcolati (CP, W', W'bal, durabilità, fueling, heat strain) sono stime a fini
+sportivi. In nessun caso il titolare sarà responsabile per danni diretti, indiretti,
+incidentali, consequenziali o punitivi derivanti dall'uso o dall'impossibilità di usare
+il Software, incluse perdite di dati, infortuni o danni a dispositivi.
+
+L'uso del Connect IQ SDK e dei dispositivi Garmin resta soggetto ai termini di Garmin
+Ltd.; questa licenza non concede alcun diritto su di essi.
+
+-------------------------------------------------------------------------------
+6. VIOLAZIONI
+-------------------------------------------------------------------------------
+
+Qualunque uso non consentito costituisce violazione del diritto d'autore e dei diritti
+di proprietà intellettuale. Il titolare si riserva di agire a tutela dei propri diritti,
+in sede civile e penale, e di richiedere la rimozione dei contenuti illeciti (ad esempio
+tramite le procedure di notice and takedown della piattaforma di hosting).
+
+-------------------------------------------------------------------------------
+7. CONTATTI
+-------------------------------------------------------------------------------
+
+Per richiedere un'autorizzazione, una licenza commerciale o una collaborazione, aprire
+una issue sul repository. Nessuna autorizzazione è valida se non è scritta.
+
+-------------------------------------------------------------------------------
+ENGLISH SUMMARY (the Italian text prevails)
+-------------------------------------------------------------------------------
+
+This repository is source-available, NOT open source. Copyright (c) 2026
+quadrellif90-collab, all rights reserved.
+
+You may read and browse the repository, quote short excerpts with attribution for
+criticism, review, teaching or research within the limits of the applicable quotation
+right, and install the `.prg` binaries published by the copyright holder for personal,
+non-commercial use on your own devices.
+
+You may NOT copy, modify, translate, distribute, publish, sublicense, sell, rent,
+incorporate into other products or services, extract, decompile, use to train or
+evaluate machine-learning models, or create derivative works from this Software, in
+whole or in part, without prior written permission from the copyright holder.
+
+The Software is provided "AS IS", without warranty of any kind, and is not a medical
+device. Any other use is reserved.
