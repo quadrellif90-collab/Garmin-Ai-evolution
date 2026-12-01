@@ -1,16 +1,13 @@
 using Toybox.Activity;
 using Toybox.Lang;
 using Toybox.Math;
-using Toybox.System;
 
 // 1 Hz engine. Everything expensive happens here, never in onUpdate().
 // Model references: docs/03-science.md
+//
+// Units: Activity.Info gives elapsedTime and timerTime in MILLISECONDS, power in W,
+// speed in m/s, distance in m. All internal values here are seconds / km / degrees.
 class Engine {
-
-    static const WINDOW = 1800;      // 30 min of 1 Hz samples
-    static const TAPE = 600;         // 10 min power tape
-    static const NP_WINDOW = 30;     // 30 s rolling window for NP
-    static const DURABILITY_KJ = 1500.0;
 
     hidden var _cfg as Config;
 
@@ -40,6 +37,8 @@ class Engine {
     hidden var _lapPowerSum as Float = 0.0;
     hidden var _lapSamples as Number = 0;
 
+    // time handling: timerTime is in ms
+    hidden var _lastTimerMs as Number = -1;
     hidden var _tick as Number = 0;
 
     // ---- published values (read by the pages) ----
@@ -97,9 +96,9 @@ class Engine {
 
     function initialize(cfg as Config) {
         _cfg = cfg;
-        _p = _newArray(WINDOW);
-        _tape = _newArray(TAPE);
-        _npRing = _newArray(NP_WINDOW);
+        _p = _newArray(SAMPLE_WINDOW);
+        _tape = _newArray(TAPE_LENGTH);
+        _npRing = _newArray(NP_WINDOW_SAMPLES);
         tape = _tape;
         wbal = _cfg.wprime;
     }
@@ -113,8 +112,8 @@ class Engine {
     }
 
     function reset() as Void {
-        for (var i = 0; i < WINDOW; i++) { _p[i] = 0.0; }
-        for (var j = 0; j < TAPE; j++) { _tape[j] = 0.0; }
+        for (var i = 0; i < SAMPLE_WINDOW; i++) { _p[i] = 0.0; }
+        for (var j = 0; j < TAPE_LENGTH; j++) { _tape[j] = 0.0; }
         _idx = 0;
         _filled = 0;
         _tapeIdx = 0;
@@ -125,6 +124,7 @@ class Engine {
         _subCount = 0;
         _lapPowerSum = 0.0;
         _lapSamples = 0;
+        _lastTimerMs = -1;
         _tick = 0;
         kj = 0.0;
         wbal = _cfg.wprime;
@@ -148,36 +148,53 @@ class Engine {
         if (info == null) { return; }
         _tick++;
 
-        var p = 0.0;
-        hasPower = false;
-        if (info has :currentPower) {
-            var raw = info.currentPower;
-            if (raw != null) {
-                p = raw.toFloat();
-                hasPower = true;
+        var dt = 1.0;
+        if (info has :timerTime && info.timerTime != null) {
+            var ms = info.timerTime;
+            if (_lastTimerMs >= 0) {
+                dt = (ms - _lastTimerMs) / 1000.0;
+                if (dt < 0.0) { dt = 0.0; }
+                if (dt > 5.0) { dt = 5.0; }
             }
+            _lastTimerMs = ms;
         }
 
-        // rings
+        if (info has :elapsedTime && info.elapsedTime != null) {
+            elapsed = (info.elapsedTime / 1000).toNumber();   // ms -> s
+        }
+
+        var p = 0.0;
+        hasPower = false;
+        if (info has :currentPower && info.currentPower != null) {
+            p = info.currentPower.toFloat();
+            hasPower = true;
+        }
+        power = p;
+
+        _updateSpeedAndHeart(info);
+        _updateTotals(info, dt);
+
+        // Timer paused (auto-pause, stop): no accumulation, no fake samples.
+        if (dt <= 0.0) {
+            return;
+        }
+
         _p[_idx] = p;
-        _idx = (_idx + 1) % WINDOW;
-        if (_filled < WINDOW) { _filled++; }
+        _idx = (_idx + 1) % SAMPLE_WINDOW;
+        if (_filled < SAMPLE_WINDOW) { _filled++; }
         _tape[_tapeIdx] = p;
-        _tapeIdx = (_tapeIdx + 1) % TAPE;
+        _tapeIdx = (_tapeIdx + 1) % TAPE_LENGTH;
         tapeIdx = _tapeIdx;
 
-        power = p;
         power30 = average(30);
         powerSmooth = _smoothed(p);
 
-        _updateSpeedAndHeart(info);
-        _updateTotals(info);
+        _updateTerrain(info, dt);
         _updateNp(p);
-        _updateWbal(p, 1.0);
+        _updateWbal(p, dt);
         _updateZones();
         _updateMmp();
         _updateFuel();
-        _updateTerrain(info);
         _updateLap(p);
     }
 
@@ -200,7 +217,7 @@ class Engine {
 
     hidden function _sampleAgo(offset as Number) as Float {
         var i = _idx - 1 - offset;
-        while (i < 0) { i += WINDOW; }
+        while (i < 0) { i += SAMPLE_WINDOW; }
         var v = _p[i];
         if (v == null) { return 0.0; }
         return v;
@@ -225,28 +242,29 @@ class Engine {
         }
     }
 
-    hidden function _updateTotals(info as Activity.Info) as Void {
+    hidden function _updateTotals(info as Activity.Info, dt as Float) as Void {
         if (info has :elapsedDistance && info.elapsedDistance != null) {
             distanceKm = info.elapsedDistance / 1000.0;
         }
-        if (info has :elapsedTime && info.elapsedTime != null) {
-            elapsed = info.elapsedTime;
+        // The device already integrates ascent correctly; do not double count it.
+        if (info has :totalAscent && info.totalAscent != null) {
+            ascent = info.totalAscent.toFloat();
         }
-        if (hasPower) {
-            kj += power / 1000.0;   // 1 s sample
+        if (hasPower && dt > 0.0) {
+            kj += power * dt / 1000.0;
         }
     }
 
     hidden function _updateNp(p as Float) as Void {
         _npRing[_npIdx] = p;
-        _npIdx = (_npIdx + 1) % NP_WINDOW;
+        _npIdx = (_npIdx + 1) % NP_WINDOW_SAMPLES;
 
         var sum = 0.0;
-        for (var k = 0; k < NP_WINDOW; k++) {
+        for (var k = 0; k < NP_WINDOW_SAMPLES; k++) {
             var v = _npRing[k];
             if (v != null) { sum += v; }
         }
-        var avg30 = sum / NP_WINDOW;
+        var avg30 = sum / NP_WINDOW_SAMPLES;
         _npAccum += Math.pow(avg30, 4.0);
         _npCount++;
 
@@ -288,6 +306,7 @@ class Engine {
         matches = (cp > 0.0) ? (wbal / (cp * 0.2 * 60.0)).toNumber() : 0;
     }
 
+    // One sample per second, so one second per sample is exact here.
     hidden function _updateZones() as Void {
         zone = _cfg.zoneOf(powerSmooth);
         if (zone < 0) { zone = 0; }
@@ -346,15 +365,14 @@ class Engine {
         fatGh = fatMin * 60.0;
     }
 
-    hidden function _updateTerrain(info as Activity.Info) as Void {
+    hidden function _updateTerrain(info as Activity.Info, dt as Float) as Void {
         var deltaAlt = 0.0;
         if (info has :altitude && info.altitude != null) {
             altitude = info.altitude;
             if (_hasAlt) {
                 deltaAlt = altitude - _lastAlt;
-                if (deltaAlt > 0.0 && deltaAlt < 5.0 && speedKmh > 1.0) {
-                    ascent += deltaAlt;
-                    if (climbActive) { climbGain += deltaAlt; }
+                if (climbActive && deltaAlt > 0.0 && deltaAlt < 5.0) {
+                    climbGain += deltaAlt;
                 }
             }
             _lastAlt = altitude;
@@ -362,9 +380,8 @@ class Engine {
         }
 
         var speedMs = speedKmh / 3.6;
-        if (speedMs > 1.0 && _hasAlt) {
-            // grade from the altitude delta over the last metre of travel
-            var g = (deltaAlt / (speedMs * 1.0)) * 100.0;
+        if (speedMs > 0.5 && dt > 0.0) {
+            var g = (deltaAlt / (speedMs * dt)) * 100.0;
             if (g > -30.0 && g < 30.0) {
                 grade = grade * 0.9 + g * 0.1;
             }
@@ -390,14 +407,14 @@ class Engine {
         }
     }
 
-    // A new lap resets the lap counters; called by the view when it detects a lap change.
-    function onLap(lap as Number) as Void {
+    // Called from the data field onTimerLap(): a lap was written to the FIT file.
+    function onLap() as Void {
         prevLapTime = lapTime;
         prevLapPower = lapPower;
         lapTime = 0;
         lapPower = 0.0;
         _lapPowerSum = 0.0;
         _lapSamples = 0;
-        lapNumber = lap;
+        lapNumber++;
     }
 }
