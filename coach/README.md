@@ -17,3 +17,14 @@ profile = build_profile([power], ftp_w=280.0, weight_kg=72.0)
 print(profile.cp_w, profile.wprime_j, profile.confidence)
 print(profile.to_dict())           # JSON pronto per le impostazioni Connect IQ
 ```
+
+## Test
+
+```bash
+cd coach
+python3 -m unittest discover -s tests -v
+```
+
+I test coprono: recupero di CP/W′ da dati sintetici, deplezione e ricostituzione di W′bal,
+NP/TSS, MMP, ossidazione dei substrati con controllo di plausibilità energetica, heat strain,
+durabilità, round-trip del CdA, DFA-α1 su rumore bianco, costruzione del profilo.
