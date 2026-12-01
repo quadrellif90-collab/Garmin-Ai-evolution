@@ -7,6 +7,9 @@ import Toybox.Math;
 //
 // Units: Activity.Info gives elapsedTime and timerTime in MILLISECONDS, power in W,
 // speed in m/s, distance in m. All internal values here are seconds / km / degrees.
+//
+// The athlete profile is derived from the ride itself (FTP, CP, W'), so nothing has to be
+// entered by hand; a manual setting, when present, always wins. See _updateProfile().
 class Engine {
 
     hidden var _cfg as Config;
@@ -16,12 +19,9 @@ class Engine {
     hidden var _idx as Number = 0;
     hidden var _filled as Number = 0;
 
-    // NP
-    hidden var _npRing as Array;
-    hidden var _npIdx as Number = 0;
-    hidden var _npFilled as Number = 0;
-    hidden var _npAccum as Float = 0.0;
-    hidden var _npCount as Number = 0;
+    // normalized power: one instance for the ride, one per lap, same formula
+    hidden var _npWin as NpWindow;
+    hidden var _lapNpWin as NpWindow;
 
     // W'bal recovery
     hidden var _subSum as Float = 0.0;
@@ -39,6 +39,16 @@ class Engine {
     // time handling: timerTime is in ms
     hidden var _lastTimerMs as Number = -1;
     hidden var _tick as Number = 0;
+
+    // ---- athlete profile (manual setting, else estimate, else default) ----
+    var ftpEff as Float = 250.0;
+    var cpEff as Float = 250.0;
+    var wprimeEff as Float = 20000.0;
+    var ftpAuto as Float = 0.0;
+    var cpAuto as Float = 0.0;
+    var wprimeAuto as Float = 0.0;
+    var profileAuto as Boolean = false;
+    hidden var _wprimePrev as Float = 0.0;
 
     // ---- published values (read by the pages) ----
     var power as Float = 0.0;
@@ -93,11 +103,6 @@ class Engine {
     var prevLapNp as Float = 0.0;
     var prevLapDistanceKm as Float = 0.0;
     hidden var _lapStartKm as Float = 0.0;
-    hidden var _lapNpRing as Array;
-    hidden var _lapNpIdx as Number = 0;
-    hidden var _lapNpFilled as Number = 0;
-    hidden var _lapNpAccum as Float = 0.0;
-    hidden var _lapNpCount as Number = 0;
 
     var tape as Array;
     var tapeIdx as Number = 0;
@@ -106,9 +111,10 @@ class Engine {
         _cfg = cfg;
         _p = _newArray(SAMPLE_WINDOW);
         tape = _newArray(TAPE_LENGTH);
-        _npRing = _newArray(NP_WINDOW_SAMPLES);
-        _lapNpRing = _newArray(NP_WINDOW_SAMPLES);
-        wbal = _cfg.wprime;
+        _npWin = new NpWindow();
+        _lapNpWin = new NpWindow();
+        wbal = (_cfg.wprime > 0.0) ? _cfg.wprime : 20000.0;
+        _wprimePrev = wbal;
     }
 
     hidden function _newArray(size as Number) as Array {
@@ -174,10 +180,11 @@ class Engine {
         powerSmooth = _smoothed(p);
 
         _updateTerrain(info, dt);
+        _updateMmp();
+        _updateProfile();
         _updateNp(p);
         _updateWbal(p, dt);
         _updateZones();
-        _updateMmp();
         _updateFuel();
         _updateLap(p);
     }
@@ -248,32 +255,19 @@ class Engine {
     }
 
     hidden function _updateNp(p as Float) as Void {
-        _npRing[_npIdx] = p;
-        _npIdx = (_npIdx + 1) % NP_WINDOW_SAMPLES;
-        if (_npFilled < NP_WINDOW_SAMPLES) { _npFilled++; }
+        _npWin.push(p);
+        np = _npWin.np();
 
-        var sum = 0.0;
-        for (var k = 0; k < NP_WINDOW_SAMPLES; k++) {
-            var v = _npRing[k];
-            if (v != null) { sum += v as Float; }
-        }
-        // Same rule as the lap NP: only the samples collected so far, so the first 30 s
-        // of the ride are not averaged against a window still full of zeros.
-        var avg30 = sum / _npFilled;
-        _npAccum += Math.pow(avg30, 4.0).toFloat();
-        _npCount++;
-
-        np = Math.pow(_npAccum / _npCount, 0.25).toFloat();
-        if (_cfg.ftp > 0.0) {
-            var intensity = np / _cfg.ftp;
-            tss = (elapsed.toFloat() * np * intensity) / (_cfg.ftp * 3600.0) * 100.0;
+        if (ftpEff > 0.0) {
+            var intensity = np / ftpEff;
+            tss = (elapsed.toFloat() * np * intensity) / (ftpEff * 3600.0) * 100.0;
         }
     }
 
     // Skiba & Clarke (2021) / Pugh et al. (2022) differential model.
     hidden function _updateWbal(p as Float, dt as Float) as Void {
-        var cp = (_cfg.cp > 0.0) ? _cfg.cp : 250.0;
-        var wprime = (_cfg.wprime > 0.0) ? _cfg.wprime : 20000.0;
+        var cp = cpEff;
+        var wprime = wprimeEff;
 
         if (p > cp) {
             wbal -= (p - cp) * dt;
@@ -303,7 +297,7 @@ class Engine {
 
     // One sample per second, so one second per sample is exact here.
     hidden function _updateZones() as Void {
-        zone = _cfg.zoneOf(powerSmooth);
+        zone = _cfg.zoneOf(powerSmooth, cpEff);
         if (zone < 0) { zone = 0; }
         if (zone > 6) { zone = 6; }
         if (hasPower) {
@@ -337,6 +331,93 @@ class Engine {
         }
     }
 
+    // ------------------------------------------------------------------
+    // athlete profile, derived from the ride: nothing to enter by hand
+    //
+    // A Connect IQ data field cannot read the FTP stored in the Garmin profile: the
+    // platform exposes no such API, and it cannot read FIT history either. What it can do
+    // is estimate the numbers from the power it sees, and keep updating them as the best
+    // efforts improve. Weight and VO2max are not derivable from power on the device.
+    // ------------------------------------------------------------------
+    hidden function _updateProfile() as Void {
+        // FTP: 95% of the best 20 min (Coggan), available after 20 min of riding.
+        if (best1200 > 0.0) {
+            ftpAuto = 0.95 * best1200;
+        }
+
+        // CP and W' from the best 1, 5 and 20 min, with the same least-squares fit as
+        // coach/aicoach/model.py:critical_power_2p. Accepted only when the result is
+        // physiologically plausible and the fit is tight, never from noise.
+        if (best60 > 0.0 && best300 > 0.0 && best1200 > 0.0) {
+            var fit = _fitCp(best60, best300, best1200);
+            var cp = fit[0] as Float;
+            var wp = fit[1] as Float;
+            var r2 = fit[2] as Float;
+            if (cp >= 50.0 && cp <= 600.0 && wp >= 3000.0 && wp <= 40000.0 && r2 >= 0.9) {
+                cpAuto = cp;
+                wprimeAuto = wp;
+            }
+        }
+
+        // Precedence: manual setting, then the estimate, then a safe default.
+        ftpEff = (_cfg.ftp > 0.0) ? _cfg.ftp : ((ftpAuto > 0.0) ? ftpAuto : 250.0);
+        var cpPick = (_cfg.cp > 0.0) ? _cfg.cp : cpAuto;
+        cpEff = (cpPick > 0.0) ? cpPick : ftpEff;
+        var wPick = (_cfg.wprime > 0.0) ? _cfg.wprime : wprimeAuto;
+        wprimeEff = (wPick > 0.0) ? wPick : 20000.0;
+        profileAuto = (_cfg.ftp <= 0.0 && ftpAuto > 0.0);
+
+        // When the estimate moves W', keep the balance at the same percentage instead of
+        // letting a bigger reservoir look like a device fault.
+        if (_wprimePrev > 0.0 && wprimeEff != _wprimePrev) {
+            wbal = wbal * wprimeEff / _wprimePrev;
+        }
+        _wprimePrev = wprimeEff;
+        if (wbal > wprimeEff) { wbal = wprimeEff; }
+    }
+
+    // Least squares of P = CP + W'/t on three best-effort points. Returns [CP, W', r2];
+    // [0, 0, 0] when the points cannot give a line.
+    hidden function _fitCp(p1 as Float, p5 as Float, p20 as Float) as Array {
+        var xs = [1.0 / 60.0, 1.0 / 300.0, 1.0 / 1200.0];
+        var ys = [p1, p5, p20];
+
+        var n = 3;
+        var mx = 0.0;
+        var my = 0.0;
+        for (var i = 0; i < n; i++) {
+            mx += (xs[i] as Float);
+            my += (ys[i] as Float);
+        }
+        mx = mx / n;
+        my = my / n;
+
+        var sxx = 0.0;
+        var sxy = 0.0;
+        for (var i = 0; i < n; i++) {
+            var dx = (xs[i] as Float) - mx;
+            var dy = (ys[i] as Float) - my;
+            sxx += dx * dx;
+            sxy += dx * dy;
+        }
+        if (sxx <= 0.0) { return [0.0, 0.0, 0.0]; }
+
+        var slope = sxy / sxx;
+        var intercept = my - slope * mx;
+
+        var ssTot = 0.0;
+        var ssRes = 0.0;
+        for (var i = 0; i < n; i++) {
+            var dy = (ys[i] as Float) - my;
+            var resid = (ys[i] as Float) - (intercept + slope * (xs[i] as Float));
+            ssTot += dy * dy;
+            ssRes += resid * resid;
+        }
+        var r2 = (ssTot > 0.0) ? (1.0 - ssRes / ssTot) : 1.0;
+
+        return [intercept, slope, r2];
+    }
+
     // Frayn equations: substrate oxidation estimated from power.
     // Same constants as coach/aicoach/model.py (docs/03-science.md).
     hidden function _updateFuel() as Void {
@@ -345,7 +426,7 @@ class Engine {
             fatGh = 0.0;
             return;
         }
-        var cp = (_cfg.cp > 0.0) ? _cfg.cp : 250.0;
+        var cp = cpEff;
         var vo2 = power30 * 0.0137;              // L/min, ~21% gross efficiency
         var rer = 0.82 + 0.10 * (power30 / cp);
         if (rer < 0.82) { rer = 0.82; }
@@ -394,26 +475,12 @@ class Engine {
         }
     }
 
-    // Same 30 s rolling / 4th power mean as the whole-ride NP, restarted at every lap.
+    // Per-lap metrics: same NP window class as the ride, restarted at every lap.
     hidden function _updateLap(p as Float) as Void {
         lapTime++;
 
-        _lapNpRing[_lapNpIdx] = p;
-        _lapNpIdx = (_lapNpIdx + 1) % NP_WINDOW_SAMPLES;
-        if (_lapNpFilled < NP_WINDOW_SAMPLES) { _lapNpFilled++; }
-
-        var sum = 0.0;
-        for (var k = 0; k < NP_WINDOW_SAMPLES; k++) {
-            var v = _lapNpRing[k];
-            if (v != null) { sum += v as Float; }
-        }
-        // Divide by the samples actually collected since the lap started: a window still
-        // padded with zeros would make the first seconds of every lap look weak, and a
-        // short lap would never reach its real NP.
-        var avg30 = sum / _lapNpFilled;
-        _lapNpAccum += Math.pow(avg30, 4.0).toFloat();
-        _lapNpCount++;
-        lapNp = Math.pow(_lapNpAccum / _lapNpCount, 0.25).toFloat();
+        _lapNpWin.push(p);
+        lapNp = _lapNpWin.np();
 
         if (hasPower) {
             _lapPowerSum += p;
@@ -435,11 +502,7 @@ class Engine {
         _lapStartKm = distanceKm;
         _lapPowerSum = 0.0;
         _lapSamples = 0;
-        _lapNpRing = _newArray(NP_WINDOW_SAMPLES);
-        _lapNpIdx = 0;
-        _lapNpFilled = 0;
-        _lapNpAccum = 0.0;
-        _lapNpCount = 0;
+        _lapNpWin.reset();
         lapNumber++;
     }
 }
