@@ -19,6 +19,7 @@ class Engine {
     // NP
     hidden var _npRing as Array;
     hidden var _npIdx as Number = 0;
+    hidden var _npFilled as Number = 0;
     hidden var _npAccum as Float = 0.0;
     hidden var _npCount as Number = 0;
 
@@ -249,13 +250,16 @@ class Engine {
     hidden function _updateNp(p as Float) as Void {
         _npRing[_npIdx] = p;
         _npIdx = (_npIdx + 1) % NP_WINDOW_SAMPLES;
+        if (_npFilled < NP_WINDOW_SAMPLES) { _npFilled++; }
 
         var sum = 0.0;
         for (var k = 0; k < NP_WINDOW_SAMPLES; k++) {
             var v = _npRing[k];
             if (v != null) { sum += v as Float; }
         }
-        var avg30 = sum / NP_WINDOW_SAMPLES;
+        // Same rule as the lap NP: only the samples collected so far, so the first 30 s
+        // of the ride are not averaged against a window still full of zeros.
+        var avg30 = sum / _npFilled;
         _npAccum += Math.pow(avg30, 4.0).toFloat();
         _npCount++;
 
