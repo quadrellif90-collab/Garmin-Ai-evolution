@@ -85,7 +85,6 @@ class Engine {
     var zoneSeconds as Array<Number> = [0, 0, 0, 0, 0, 0, 0];
 
     var best5 as Float = 0.0;
-    var best60 as Float = 0.0;
     var best120 as Float = 0.0;
     var best300 as Float = 0.0;
     var best1200 as Float = 0.0;
@@ -309,10 +308,6 @@ class Engine {
         if (_filled >= 5) {
             var m5 = average(5);
             if (m5 > best5) { best5 = m5; }
-        }
-        if (_filled >= 60) {
-            var m60 = average(60);
-            if (m60 > best60) { best60 = m60; }
         }
         if (_tick % 15 == 0) {
             if (_filled >= 120) {
