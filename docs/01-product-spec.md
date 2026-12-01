@@ -41,7 +41,7 @@ Tre gesti, nessun menu sul device durante la corsa:
 
 ### 2.5 Analysis
 - Tempo in zona, migliori potenze 5 s / 2 min / 5 min / 20 min, NP, TSS, dislivello, lavoro.
-- I best 2/5/20 min sono gli stessi punti usati per stimare CP e W', così la stima è leggibile a schermo.
+- I best 2/5/20 min sono gli stessi punti usati per stimare CP e W', e sotto quei valori compaiono CP e W' stimati: si legge sia il risultato del fit sia i punti che lo alimentano.
 
 ### 2.6 Body
 - Carboidrati e grassi ossidati dalla potenza.
@@ -90,7 +90,7 @@ batteria device, ora, odometro.
 | W′bal ODE con τ dinamico + ETA e "matches" | il modello integrale non è realtime e ignora l'intensità di recupero | Effort | S3.2 |
 | Durability index e fatigue resistance | la prestazione tardiva conta più del best assoluto | Analysis | S3.3 |
 | Fueling con limite 90–120 g/h, ratio 1:0.8, piano borraccia | la letteratura recente ha alzato i limiti di intake | Body | S3.4 |
-| Heat strain + penalità di pacing + acclimatazione | caldo reale, non solo temperatura core | Body | S3.5 |
+| Heat strain + penalità di pacing + stato di acclimatazione | caldo reale, non solo temperatura core | Body | S3.5 |
 | DFA-α1 in tempo reale (soglie 0.75/0.50) | soglie aerobica/anaerobica senza test di laboratorio | nuovo valore + Analysis | S3.6 |
 | CdA stimato live | aero quantificato in corsa | nuova pagina/tile | S3.7 |
 | Profilo atleta auto-aggiornato | oggi FTP e W′ si inseriscono a mano | barra di stato + settings | M4 |
