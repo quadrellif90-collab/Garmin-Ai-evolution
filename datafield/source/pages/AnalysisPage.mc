@@ -54,8 +54,10 @@ class AnalysisPage extends Page {
         dc.drawText(colX, bestY, DeviceProfile.labelFont(dc), "BEST",
                     Graphics.TEXT_JUSTIFY_LEFT);
 
-        var labels = ["5s", "1m", "5m", "20m"];
-        var values = [e.best5, e.best60, e.best300, e.best1200];
+        // 2 / 5 / 20 min are the same points the CP / W' fit uses (Engine._updateProfile),
+        // so the estimate is visible on screen.
+        var labels = ["5s", "2m", "5m", "20m"];
+        var values = [e.best5, e.best120, e.best300, e.best1200];
         for (var k = 0; k < 4; k++) {
             var y = bestY + 16 + k * 18;
             dc.setColor(Palette.muted(light), Graphics.COLOR_TRANSPARENT);
