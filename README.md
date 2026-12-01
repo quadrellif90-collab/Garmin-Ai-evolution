@@ -83,6 +83,22 @@ python3 -m unittest discover -s coach/tests -v
 
 Dettagli, insidie e sideload su device: [docs/05-dev-environment.md](docs/05-dev-environment.md).
 
+## Provarla sul tuo Edge (USB)
+
+Non serve compilare nulla: il workflow [`beta`](.github/workflows/beta.yml) produce un `.prg`
+per ognuno degli 11 Edge dichiarati nel manifest.
+
+1. GitHub → **Actions** → workflow **beta** → *Run workflow* (oppure scarica gli asset da
+   **Releases**, se esiste un tag `v*`: lì il download non richiede login).
+2. Apri l'artefatto `aievolution-dev-<sha>` e prendi il file del tuo device
+   (es. `edge1030plus.prg` per un Edge 1030 Plus).
+3. Collega l'Edge via USB in **archiviazione di massa** e copia il `.prg` in `GARMIN/APPS/`.
+4. Smonta, riavvia, poi profilo attività → Schermate dati → campo unico → Connect IQ →
+   *AI Evolution*.
+
+Passo-passo con percorsi per macOS/Windows/Linux e cosa fare se il campo non compare:
+[docs/05-dev-environment.md §6](docs/05-dev-environment.md#6-installazione-sul-device-sideload).
+
 ## Documenti
 
 - [Specifica di prodotto e matrice di parità con EdgePro](docs/01-product-spec.md)
@@ -95,4 +111,9 @@ Dettagli, insidie e sideload su device: [docs/05-dev-environment.md](docs/05-dev
 
 ## Licenza
 
-Da decidere prima della release pubblica (M6). Fino ad allora: tutti i diritti riservati.
+**Source-available, non open source.** Il codice è pubblico solo per trasparenza e valutazione:
+nessun diritto d'uso viene concesso. Sono vietati, senza autorizzazione scritta, copia, modifica,
+redistribuzione, incorporazione in altri prodotti, uso commerciale e creazione di opere derivate;
+sono consentiti la lettura del repository, la citazione breve con attribuzione e l'installazione
+dei `.prg` pubblicati per uso personale e non commerciale. Testo completo:
+[LICENSE](LICENSE).
