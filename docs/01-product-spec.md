@@ -40,7 +40,8 @@ Tre gesti, nessun menu sul device durante la corsa:
 - Tempo, potenza, velocità, distanza della frazione corrente confrontati con la precedente.
 
 ### 2.5 Analysis
-- Tempo in zona, migliori potenze 5 s / 1 min / 5 min / 20 min, NP, TSS, dislivello, lavoro.
+- Tempo in zona, migliori potenze 5 s / 2 min / 5 min / 20 min, NP, TSS, dislivello, lavoro.
+- I best 2/5/20 min sono gli stessi punti usati per stimare CP e W', così la stima è leggibile a schermo.
 
 ### 2.6 Body
 - Carboidrati e grassi ossidati dalla potenza.
