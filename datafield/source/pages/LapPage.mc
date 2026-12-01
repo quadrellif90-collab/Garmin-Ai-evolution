@@ -22,12 +22,18 @@ class LapPage extends Page {
         dc.drawText(w - m, status + 4, DeviceProfile.labelFont(dc),
                     "vs previous", Graphics.TEXT_JUSTIFY_RIGHT);
 
+        // Two columns, current on the left and previous on the right: each cell gets
+        // half the row minus a gap, and the power cell shrinks its format until it fits.
+        var font = DeviceProfile.valueFont(dc);
+        var gap = DeviceProfile.isCompact(dc) ? 6 : 10;
+        var cellPx = (w - 2 * m - gap) / 2;
+
         var rows = ["TIME", "POWER avg / NP", "DISTANCE"];
         var current = [Format.duration(e.lapTime),
-                       e.lapPower.format("%.0f") + " / " + e.lapNp.format("%.0f") + " W",
+                       _powerCell(dc, e.lapPower, e.lapNp, cellPx, font),
                        e.lapDistanceKm.format("%.2f") + " km"];
         var previous = [Format.duration(e.prevLapTime),
-                        e.prevLapPower.format("%.0f") + " / " + e.prevLapNp.format("%.0f") + " W",
+                        _powerCell(dc, e.prevLapPower, e.prevLapNp, cellPx, font),
                         e.prevLapDistanceKm.format("%.2f") + " km"];
 
         var top = status + body * 0.16;
@@ -40,11 +46,10 @@ class LapPage extends Page {
                         Graphics.TEXT_JUSTIFY_LEFT);
 
             dc.setColor(fg, Graphics.COLOR_TRANSPARENT);
-            dc.drawText(m, y + 12, DeviceProfile.valueFont(dc), current[i],
-                        Graphics.TEXT_JUSTIFY_LEFT);
+            dc.drawText(m, y + 12, font, current[i], Graphics.TEXT_JUSTIFY_LEFT);
 
             dc.setColor(Palette.muted(light), Graphics.COLOR_TRANSPARENT);
-            dc.drawText(w - m, y + 12, DeviceProfile.valueFont(dc), previous[i],
+            dc.drawText(w - m, y + 12, font, previous[i],
                         Graphics.TEXT_JUSTIFY_RIGHT);
 
             dc.setColor(light ? 0xD6D3D1 : 0x292524, Graphics.COLOR_TRANSPARENT);
@@ -57,5 +62,21 @@ class LapPage extends Page {
         dc.drawText(m, h - m - 14, DeviceProfile.labelFont(dc),
                     "total " + e.distanceKm.format("%.1f") + " km",
                     Graphics.TEXT_JUSTIFY_LEFT);
+    }
+
+    // "212 / 231 W" on wide screens, "212/231" on the compact ones: the first candidate
+    // that fits half a row wins, so the two columns cannot run into each other.
+    hidden function _powerCell(dc as Graphics.Dc, avg as Float, npw as Float,
+                               maxPx as Number, font as Graphics.FontType) as String {
+        var a = avg.format("%.0f");
+        var n = npw.format("%.0f");
+        var candidates = [a + " / " + n + " W", a + "/" + n + " W", a + "/" + n];
+        for (var i = 0; i < candidates.size(); i++) {
+            var s = candidates[i] as String;
+            if (dc.getTextWidthInPixels(s, font) <= maxPx) {
+                return s;
+            }
+        }
+        return candidates[candidates.size() - 1] as String;
     }
 }
