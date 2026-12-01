@@ -2,7 +2,7 @@ using Toybox.Application;
 using Toybox.WatchUi;
 
 // Entry point of the data field application.
-// A data field has no network access: everything must come from Activity.Info,
+// A data field has no network access: everything comes from Activity.Info,
 // paired sensors and the Connect IQ settings synced from the phone.
 class AiEvolutionApp extends Application.AppBase {
 
@@ -12,12 +12,13 @@ class AiEvolutionApp extends Application.AppBase {
         AppBase.initialize();
     }
 
+    // Two-element array: the view plus the delegate that receives taps on touch Edges.
     function getInitialView() as Array {
         _view = new AiEvolutionView();
-        return [_view];
+        return [_view, new AiEvolutionDelegate(_view)];
     }
 
-    // Called when the user changes a setting on the phone and the device syncs.
+    // Fired when off-device settings change (Connect app / Garmin Express).
     function onSettingsChanged() as Void {
         if (_view != null) {
             _view.reloadConfig();
