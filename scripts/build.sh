@@ -10,7 +10,8 @@ set -euo pipefail
 SDK_DIR="${CONNECTIQ_SDK_DIR:-$HOME/connectiq-sdk}"
 KEY="${CIQ_DEVELOPER_KEY:-developer_key.der}"
 OUT_DIR="${OUT_DIR:-out}"
-DEVICES="${DEVICES:-edge1030plus edge1030 edge1040 edge1050 edge840 edge540}"
+DEVICES="${DEVICES:-edge1030 edge1030plus edge1040 edge1050 edge840 edge830 edge540 edge550 edge850 edge530 edgeexplore2}"
+TYPECHECK="${TYPECHECK:-1}"
 
 if [[ ! -f "$KEY" ]]; then
     echo "developer key not found: $KEY" >&2
@@ -28,7 +29,7 @@ mkdir -p "$OUT_DIR"
 
 for device in $DEVICES; do
     echo "==> building $device"
-    monkeyc -d "$device" \
+    monkeyc -l "$TYPECHECK" -d "$device" \
             -f datafield/monkey.jungle \
             -o "$OUT_DIR/$device.prg" \
             -y "$KEY"

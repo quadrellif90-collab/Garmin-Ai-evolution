@@ -7,7 +7,7 @@
     <!-- main number -->
     <property id="mainMetrics" type="string">power,speed,hr</property>
     <property id="powerSmoothing" type="number">3</property>
-    <property id="theme" type="string">auto</property>
+    <property id="theme" type="number">0</property>
 
     <!-- athlete profile (manual fallback, or pushed by the coach) -->
     <property id="ftp" type="number">250</property>

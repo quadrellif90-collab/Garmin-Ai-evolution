@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <settings>
     <setting propertyKey="mainMetrics" title="Main number (power,speed,hr)">
-        <settingConfig type="string" maxLength="32"/>
+        <settingConfig type="alphaNumeric" maxLength="32"/>
     </setting>
 
     <setting propertyKey="powerSmoothing" title="Power smoothing (s)">
@@ -14,23 +14,23 @@
 
     <setting propertyKey="theme" title="Theme">
         <settingConfig type="list">
-            <listEntry value="auto">Follow device</listEntry>
-            <listEntry value="dark">Dark</listEntry>
-            <listEntry value="light">Light</listEntry>
-            <listEntry value="sun">By daylight</listEntry>
+            <listEntry value="0">Follow device</listEntry>
+            <listEntry value="1">Dark</listEntry>
+            <listEntry value="2">Light</listEntry>
+            <listEntry value="3">By daylight</listEntry>
         </settingConfig>
     </setting>
 
     <setting propertyKey="cp" title="Critical Power (W, 0 = use FTP)">
-        <settingConfig type="numeric" min="0" max="600" step="1"/>
+        <settingConfig type="numeric" min="0" max="600"/>
     </setting>
 
     <setting propertyKey="wprime" title="W prime (J)">
-        <settingConfig type="numeric" min="5000" max="40000" step="100"/>
+        <settingConfig type="numeric" min="5000" max="40000"/>
     </setting>
 
     <setting propertyKey="ftp" title="FTP (W, manual fallback)">
-        <settingConfig type="numeric" min="80" max="600" step="1"/>
+        <settingConfig type="numeric" min="80" max="600"/>
     </setting>
 
     <setting propertyKey="pageRide" title="Page: Ride">
@@ -59,14 +59,14 @@
     </setting>
 
     <setting propertyKey="carbTargetGh" title="Carbs target (g/h)">
-        <settingConfig type="numeric" min="30" max="140" step="5"/>
+        <settingConfig type="numeric" min="30" max="140"/>
     </setting>
 
     <setting propertyKey="eatReminderKj" title="Eat reminder every (kJ, 0 = off)">
-        <settingConfig type="numeric" min="0" max="600" step="50"/>
+        <settingConfig type="numeric" min="0" max="600"/>
     </setting>
 
     <setting propertyKey="bottleMl" title="Bottle size (ml)">
-        <settingConfig type="numeric" min="300" max="1000" step="50"/>
+        <settingConfig type="numeric" min="300" max="1000"/>
     </setting>
 </settings>

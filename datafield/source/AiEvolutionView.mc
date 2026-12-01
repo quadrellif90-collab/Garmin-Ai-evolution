@@ -1,6 +1,8 @@
-using Toybox.Graphics;
-using Toybox.System;
-using Toybox.WatchUi;
+import Toybox.Lang;
+import Toybox.Activity;
+import Toybox.Graphics;
+import Toybox.System;
+import Toybox.WatchUi;
 
 // The data field. It owns the pages, the tap zones and the theme.
 // Activity.Info has no lap field: laps arrive through DataField.onTimerLap().
@@ -78,7 +80,7 @@ class AiEvolutionView extends WatchUi.DataField {
         _drawStatus(dc, fg, light);
 
         if (_page < _pages.size()) {
-            var page = _pages[_page];
+            var page = _pages[_page] as Page;
             page.draw(dc, _engine, _cfg, fg, bg, light);
         }
     }
@@ -89,7 +91,7 @@ class AiEvolutionView extends WatchUi.DataField {
         // left: page name
         dc.setColor(fg, Graphics.COLOR_TRANSPARENT);
         dc.drawText(DeviceProfile.margin(dc), 2, DeviceProfile.labelFont(dc),
-                    _pages[_page].name(), Graphics.TEXT_JUSTIFY_LEFT);
+                    (_pages[_page] as Page).name(), Graphics.TEXT_JUSTIFY_LEFT);
 
         // right: clock, battery, profile version
         var clock = System.getClockTime();

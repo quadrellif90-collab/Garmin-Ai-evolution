@@ -1,4 +1,5 @@
-using Toybox.Graphics;
+import Toybox.Lang;
+import Toybox.Graphics;
 
 // One design, four screen families:
 //   480x800  Edge 1050 / 1060        large
@@ -17,10 +18,6 @@ class DeviceProfile {
 
     static function isStandard(dc as Graphics.Dc) as Boolean {
         return !isLarge(dc) && !isCompact(dc);
-    }
-
-    static function scale(dc as Graphics.Dc) as Float {
-        return dc.getWidth() / 282.0;
     }
 
     static function bigFont(dc as Graphics.Dc) as Graphics.FontType {

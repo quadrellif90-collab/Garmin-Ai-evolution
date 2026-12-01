@@ -1,4 +1,4 @@
-using Toybox.Lang;
+import Toybox.Lang;
 
 class Format {
 
@@ -23,18 +23,9 @@ class Format {
         return value.format("%.0f") + " W";
     }
 
-    static function kmh(value as Float, valid as Boolean) as String {
-        if (!valid) { return "--"; }
-        return value.format("%.1f");
-    }
-
     static function bpm(value as Number, valid as Boolean) as String {
         if (!valid) { return "--"; }
         return value.toString();
-    }
-
-    static function oneDecimal(value as Float) as String {
-        return value.format("%.1f");
     }
 
     static function kilojoule(value as Float) as String {

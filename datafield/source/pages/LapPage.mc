@@ -1,7 +1,8 @@
-using Toybox.Graphics;
+import Toybox.Lang;
+import Toybox.Graphics;
 
 // Lap: current lap versus the previous one, same four numbers in the same place.
-class LapPage {
+class LapPage extends Page {
 
     function name() as String {
         return "Lap";
@@ -24,10 +25,10 @@ class LapPage {
         var rows = ["TIME", "POWER", "DISTANCE"];
         var current = [Format.duration(e.lapTime),
                        e.lapPower.format("%.0f") + " W",
-                       "—"];
+                       "-"];
         var previous = [Format.duration(e.prevLapTime),
                         e.prevLapPower.format("%.0f") + " W",
-                        "—"];
+                        "-"];
 
         var top = status + body * 0.16;
         var rowH = body * 0.18;

@@ -1,4 +1,5 @@
-using Toybox.Graphics;
+import Toybox.Lang;
+import Toybox.Graphics;
 
 // Zone colors as plain hex values: the same source works on 64-color and 16-bit screens,
 // Connect IQ quantizes them on older devices and the relative contrast is preserved.

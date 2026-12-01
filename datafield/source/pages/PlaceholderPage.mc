@@ -1,8 +1,9 @@
-using Toybox.Graphics;
+import Toybox.Lang;
+import Toybox.Graphics;
 
 // Weather, Body, Workout and Bike are built in M2 (docs/01-product-spec.md).
 // They exist now so pages can be switched on and the layout is already navigable.
-class PlaceholderPage {
+class PlaceholderPage extends Page {
 
     hidden var _name as String;
     hidden var _note as String;
