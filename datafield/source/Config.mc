@@ -102,20 +102,20 @@ class Config {
         return v.toString();
     }
 
+    // Properties are Object, so every read needs a cast before use.
     hidden function _getNumber(key as String, def as Float) as Float {
         var v = App.Properties.getValue(key);
-        if (v == null) { return def; }
         if (v instanceof Lang.Number) {
-            var n = v as Lang.Number;
-            return n.toFloat();
+            return (v as Lang.Number).toFloat();
         }
         return def;
     }
 
     hidden function _getBool(key as String, def as Boolean) as Boolean {
         var v = App.Properties.getValue(key);
-        if (v == null) { return def; }
-        if (v instanceof Lang.Boolean) { return v; }
+        if (v instanceof Lang.Boolean) {
+            return v as Lang.Boolean;
+        }
         return def;
     }
 }
