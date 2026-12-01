@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   Default values for the Connect IQ settings.
-  The athlete profile pushed by the coach overwrites cp / wprime / ftp / profileVersion.
+
+  The athlete profile is derived on the device from the ride, so nothing has to be entered
+  by hand: 0 means "estimate it". A manual value, or the one pushed by the coach, wins.
 -->
 <properties>
     <!-- main number -->
@@ -9,10 +11,12 @@
     <property id="powerSmoothing" type="number">3</property>
     <property id="theme" type="number">0</property>
 
-    <!-- athlete profile (manual fallback, or pushed by the coach) -->
-    <property id="ftp" type="number">250</property>
+    <!-- athlete profile: 0 = derived on the device from the ride (FTP 95% of best 20 min,
+         CP/W' from the best 1/5/20 min fit). A manual value, or the one pushed by the
+         coach, always wins. -->
+    <property id="ftp" type="number">0</property>
     <property id="cp" type="number">0</property>
-    <property id="wprime" type="number">20000</property>
+    <property id="wprime" type="number">0</property>
     <property id="profileVersion" type="number">0</property>
     <property id="profileDate" type="string">-</property>
 

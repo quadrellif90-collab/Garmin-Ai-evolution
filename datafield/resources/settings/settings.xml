@@ -1,4 +1,3 @@
-<?xml version="1.0" encoding="utf-8"?>
 <settings>
     <setting propertyKey="mainMetrics" title="Main number (power,speed,hr)">
         <settingConfig type="alphaNumeric" maxLength="32"/>
@@ -21,16 +20,16 @@
         </settingConfig>
     </setting>
 
-    <setting propertyKey="cp" title="Critical Power (W, 0 = use FTP)">
+    <setting propertyKey="cp" title="Critical Power (W, 0 = estimate)">
         <settingConfig type="numeric" min="0" max="600"/>
     </setting>
 
-    <setting propertyKey="wprime" title="W prime (J)">
-        <settingConfig type="numeric" min="5000" max="40000"/>
+    <setting propertyKey="wprime" title="W prime (J, 0 = estimate)">
+        <settingConfig type="numeric" min="0" max="40000"/>
     </setting>
 
-    <setting propertyKey="ftp" title="FTP (W, manual fallback)">
-        <settingConfig type="numeric" min="80" max="600"/>
+    <setting propertyKey="ftp" title="FTP (W, 0 = estimate from best 20 min)">
+        <settingConfig type="numeric" min="0" max="600"/>
     </setting>
 
     <setting propertyKey="pageRide" title="Page: Ride">

@@ -1,8 +1,8 @@
-import Toybox.Application;
 import Toybox.Lang;
 
 // Reads the Connect IQ settings and holds the athlete profile.
-// Every value has a manual fallback, so the field works without the coach service.
+// The profile values are 0 by default: the Engine derives them from the ride and only a
+// manual setting (or the one pushed by the coach) overrides the estimate.
 class Config {
 
     // main number: ordered list of metrics the big number cycles through
@@ -10,10 +10,10 @@ class Config {
     var primary as Number = 0;
     var smoothing as Number = 3;
 
-    // athlete profile
-    var ftp as Float = 250.0;
-    var cp as Float = 250.0;
-    var wprime as Float = 20000.0;
+    // athlete profile: 0 means "derive it" (Engine._updateProfile), the manual value wins
+    var ftp as Float = 0.0;
+    var cp as Float = 0.0;
+    var wprime as Float = 0.0;
     var profileVersion as Number = 0;
     var profileDate as String = "-";
 
@@ -44,10 +44,9 @@ class Config {
         }
         smoothing = _getInt("powerSmoothing", 3);
 
-        ftp = _getFloat("ftp", 250.0);
-        var cpRaw = _getFloat("cp", 0.0);
-        cp = (cpRaw > 0.0) ? cpRaw : ftp;
-        wprime = _getFloat("wprime", 20000.0);
+        ftp = _getFloat("ftp", 0.0);
+        cp = _getFloat("cp", 0.0);
+        wprime = _getFloat("wprime", 0.0);
         profileVersion = _getInt("profileVersion", 0);
         profileDate = _getString("profileDate", "-");
 
@@ -84,9 +83,11 @@ class Config {
     }
 
     // Zone from percentage of CP: Z1 <55%, Z2 55-75, Z3 76-90, Z4 91-105,
-    // Z5 106-120, Z6 121-150, Z7 >150.
-    function zoneOf(power as Float) as Number {
-        var pct = power / _cpBase() * 100.0;
+    // Z5 106-120, Z6 121-150, Z7 >150. The base is the effective CP from the engine
+    // (manual or estimated), so the zones follow the profile without extra settings.
+    function zoneOf(power as Float, base as Float) as Number {
+        var b = (base > 0.0) ? base : _cpBase();
+        var pct = power / b * 100.0;
         if (pct < 55.0) { return 0; }
         if (pct < 76.0) { return 1; }
         if (pct < 91.0) { return 2; }
