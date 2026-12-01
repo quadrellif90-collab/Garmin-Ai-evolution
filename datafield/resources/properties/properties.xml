@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Default values for the Connect IQ settings.
+  The athlete profile pushed by the coach overwrites cp / wprime / ftp / profileVersion.
+-->
+<properties>
+    <!-- main number -->
+    <property id="mainMetrics" type="string">power,speed,hr</property>
+    <property id="powerSmoothing" type="number">3</property>
+    <property id="theme" type="string">auto</property>
+
+    <!-- athlete profile (manual fallback, or pushed by the coach) -->
+    <property id="ftp" type="number">250</property>
+    <property id="cp" type="number">0</property>
+    <property id="wprime" type="number">20000</property>
+    <property id="profileVersion" type="number">0</property>
+    <property id="profileDate" type="string">-</property>
+
+    <!-- pages -->
+    <property id="pageRide" type="boolean">true</property>
+    <property id="pageEffort" type="boolean">true</property>
+    <property id="pageWeather" type="boolean">false</property>
+    <property id="pageLap" type="boolean">true</property>
+    <property id="pageAnalysis" type="boolean">true</property>
+    <property id="pageBody" type="boolean">false</property>
+    <property id="pageWorkout" type="boolean">true</property>
+    <property id="pageBike" type="boolean">true</property>
+
+    <!-- ride tiles -->
+    <property id="tile1" type="string">time</property>
+    <property id="tile2" type="string">distance</property>
+    <property id="tile3" type="string">kj</property>
+    <property id="tile4" type="string">cadence</property>
+
+    <!-- body / fueling -->
+    <property id="carbTargetGh" type="number">90</property>
+    <property id="eatReminderKj" type="number">300</property>
+    <property id="bottleMl" type="number">750</property>
+</properties>

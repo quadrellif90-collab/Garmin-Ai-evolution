@@ -1,0 +1,40 @@
+<?xml version="1.0"?>
+<iq:manifest xmlns:iq="garmin.com/xml/connectiq" version="3">
+    <!--
+      AI Evolution - Connect IQ data field
+      M0/M1: core data field, pages Ride / Effort / Lap / Analysis.
+      Weather / Body / Workout / Bike arrive in M2 (see ROADMAP.md).
+    -->
+    <iq:application
+        id="9f4c2a71-3d68-4b1e-8a52-6c0d7e5b9a41"
+        type="datafield"
+        name="@Strings.AppName"
+        entry="AiEvolutionApp"
+        minApiLevel="3.2.0">
+
+        <iq:products>
+            <iq:product id="edge1030"/>
+            <iq:product id="edge1030plus"/>
+            <iq:product id="edge1040"/>
+            <iq:product id="edge1050"/>
+            <iq:product id="edge1060"/>
+            <iq:product id="edge840"/>
+            <iq:product id="edge830"/>
+            <iq:product id="edge540"/>
+            <iq:product id="edge550"/>
+            <iq:product id="edge850"/>
+            <iq:product id="edge530"/>
+            <iq:product id="edgeexplore2"/>
+        </iq:products>
+
+        <iq:permissions>
+            <iq:uses-permission id="FitContributor"/>
+            <iq:uses-permission id="Sensor"/>
+        </iq:permissions>
+
+        <iq:languages>
+            <iq:language>eng</iq:language>
+            <iq:language>ita</iq:language>
+        </iq:languages>
+    </iq:application>
+</iq:manifest>

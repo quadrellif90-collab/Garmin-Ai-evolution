@@ -1,0 +1,6 @@
+# Build Jungle for AI Evolution
+# SDK >= 7.x recommended (minApiLevel 3.2.0)
+
+base.sourcePath = source
+base.resourcePath = resources
+project.manifest = manifest.xml
