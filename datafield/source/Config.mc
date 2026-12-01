@@ -1,3 +1,4 @@
+import Toybox.Application;
 import Toybox.Lang;
 
 // Reads the Connect IQ settings and holds the athlete profile.

@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
 <settings>
     <setting propertyKey="mainMetrics" title="Main number (power,speed,hr)">
         <settingConfig type="alphaNumeric" maxLength="32"/>
