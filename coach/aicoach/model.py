@@ -13,6 +13,11 @@ import math
 from dataclasses import dataclass, field
 from typing import Iterable, Sequence
 
+# Best efforts the athlete profile is fitted on: 2, 5 and 20 minutes. The data field uses
+# the same three points in Engine._fitCp (datafield/source/core/Engine.mc), so coach and
+# device fit the same curve on the same samples.
+PROFILE_DURATIONS = [120, 300, 1200]
+
 # ---------------------------------------------------------------------------
 # Critical Power / W'
 # ---------------------------------------------------------------------------
@@ -497,7 +502,7 @@ def build_profile(
     the device shows that confidence so the rider can judge it.
     """
     pool: dict[int, float] = {}
-    durations = [120, 180, 300, 600, 1200]
+    durations = PROFILE_DURATIONS
     usable = 0
 
     for power in rides:
