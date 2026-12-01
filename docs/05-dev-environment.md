@@ -98,10 +98,55 @@ per i campi scritti nel FIT.
 
 ## 6. Installazione sul device (sideload)
 
-1. Collega l'Edge via USB (modalità archiviazione).
-2. Copia il `.prg` in `GARMIN/APPS/` (crea la cartella se manca).
-3. Scollega, riavvia il device.
-4. Profilo attività → Schermate dati → nuova schermata a **un campo** → Connect IQ → *AI Evolution*.
+Il `.prg` non va inviato da nessuna parte: è un file e basta. Due strade, entrambe senza
+SDK sul computer.
+
+### 6.1 Prendere un `.prg` già compilato da GitHub
+
+Il workflow [`beta`](../.github/workflows/beta.yml) compila tutti gli 11 Edge del manifest e
+pubblica i binari. Non serve autenticarsi per compilarli, ma per scaricare l'artefatto sì
+(GitHub richiede il login anche sui repository pubblici).
+
+1. Repository → tab **Actions** → workflow **beta** → *Run workflow* (branch `main`).
+2. A fine run apri l'artefatto `aievolution-dev-<sha>` e scarica lo zip: contiene un `.prg`
+   per device (`edge1030.prg`, `edge1030plus.prg`, `edge1040.prg`, …).
+3. Prendi solo il file del tuo Edge. Se il nome non è ovvio: Edge 1030 Plus → `edge1030plus.prg`,
+   Edge 1040 → `edge1040.prg`, Edge 1050 → `edge1050.prg`, Edge 840 → `edge840.prg`,
+   Edge 530 → `edge530.prg`, Edge 540 → `edge540.prg`, Edge 550 → `edge550.prg`,
+   Edge 830 → `edge830.prg`, Edge 850 → `edge850.prg`, Edge Explore 2 → `edgeexplore2.prg`.
+
+Se il repository ha una release (tag `v*`, es. `v0.1.0`), i `.prg` sono allegati direttamente
+alle pagina **Releases** e si scaricano senza login: `Releases → v0.1.0 → Assets`.
+
+> La firma del `.prg` prodotto dalla CI è fatta con una chiave effimera generata nel job.
+> Per l'installazione via USB non viene verificata e va benissimo; conta solo per pubblicare
+> la stessa app sul Connect IQ Store, che richiede la developer key custodita dal proprietario.
+> Ogni copia di un nuovo `.prg` con lo stesso `id` sostituisce la versione precedente sul device.
+
+### 6.2 Copiare sul device
+
+1. Collega l'Edge al computer con il cavo USB. Sul device compare la richiesta di modalità:
+   accetta **Archiviazione di massa** (non "Caricamento" né MTP).
+2. Si monta come un disco: `/Volumes/GARMIN` su macOS, `E:\` (o altra lettera) su Windows,
+   `/media/<utente>/GARMIN` su Linux.
+3. Apri `GARMIN/APPS/` e copia il `.prg` lì dentro. Se `APPS` non esiste, creala.
+4. Smonta in modo sicuro ed espelli il disco, poi scollega il cavo.
+5. Riavvia l'Edge (tieni premuto il tasto di accensione finché non si spegne).
+6. Profilo attività → **Schermate dati** → schermata con **un campo** → *Connect IQ* → **AI Evolution**.
+   Su un campo già esistente si può anche sostituire il campo: *Connect IQ* compare nell'elenco
+   dei campi solo dopo il riavvio del device, non prima.
+
+Se il campo non appare: il `.prg` deve stare in `GARMIN/APPS/` (mai in `GARMIN/Apps/NewFiles`,
+che è la coda di Garmin Express) e il modello nel manifest deve corrispondere al device — un
+`.prg` di Edge 1030 Plus su un Edge 530 viene ignorato senza messaggi.
+
+### 6.3 Alternativa: compilare qui e copiare
+
+Chi ha già l'ambiente del §1-§4 compila in locale e copia lo stesso file:
+
+```bash
+DEVICES="edge1030plus" bash scripts/build.sh   # -> out/edge1030plus.prg
+```
 
 ## 7. Test prima di ogni PR
 
@@ -137,7 +182,7 @@ Queste non sono supposizioni: ognuna è un errore che il compilatore 9.2.0 ha pr
 - **Lap**: `Activity.Info` non ha `currentLap`; il giro si intercetta con `DataField.onTimerLap()`
   (`onTimerLap2(trigger)` da 5.2.2).
 - **Tempi in millisecondi**: `elapsedTime` e `timerTime` sono in ms; `dt` va ricavato da `timerTime`
-  così pausa e auto-pausa non gonfiano kJ, NP e W′bal.
+  così pausa e auto-pausa non gonfiano kJ, NP e W'bal.
 - **`Activity.Info` è nullabile**: `info has :campo` non restringe il tipo. Va letto in una locale,
   controllato e poi castato (`var raw = (info has :currentPower) ? info.currentPower : null;`),
   altrimenti il typecheck segnala `Null` a ogni uso.
@@ -149,8 +194,8 @@ Queste non sono supposizioni: ognuna è un errore che il compilatore 9.2.0 ha pr
   un'impostazione a scelta multipla va modellata come numero e mappata nel codice (`Config._themeName`).
 - **Costanti condivise**: i `const` vanno a livello di modulo (`core/AppConstants.mc`); un `const` di
   classe non è raggiungibile come `Engine.TAPE` dagli altri file.
-- **`onSettingsChanged`**: sui data field non scatta nel simulatore; la view ricarica le properties in
-  `onShow()`.
+- **`onSettingsChanged`**: sui data field non scatta nel simulatore; la view ricarica le properties
+  in `onShow()`.
 - **Memoria**: 128 KB sui device target. I buffer del motore (1800 + 600 campioni) sono i più pesanti:
   misurarli prima di aggiungerne.
 - **Meteo**: nessuna rete nel data field; serve il companion o il forecast del device.
