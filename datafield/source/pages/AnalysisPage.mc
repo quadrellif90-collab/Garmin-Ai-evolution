@@ -1,8 +1,9 @@
-using Toybox.Graphics;
+import Toybox.Lang;
+import Toybox.Graphics;
 
 // Analysis: where the ride has been spent, what the best efforts are, and how durable
 // the power is late in the ride.
-class AnalysisPage {
+class AnalysisPage extends Page {
 
     function name() as String {
         return "Analysis";
@@ -33,7 +34,7 @@ class AnalysisPage {
                         Graphics.TEXT_JUSTIFY_LEFT);
 
             var seconds = e.zoneSeconds[z];
-            var width = (barW * seconds / maxSeconds).toNumber();
+            var width = ((barW * seconds.toFloat()) / maxSeconds.toFloat()).toNumber();
             if (width < 1 && seconds > 0) { width = 1; }
 
             dc.setColor(Palette.zone(z), Graphics.COLOR_TRANSPARENT);
@@ -62,7 +63,7 @@ class AnalysisPage {
                         Graphics.TEXT_JUSTIFY_LEFT);
             dc.setColor(fg, Graphics.COLOR_TRANSPARENT);
             dc.drawText(w - m, y, DeviceProfile.labelFont(dc),
-                        values[k].format("%.0f"), Graphics.TEXT_JUSTIFY_RIGHT);
+                        (values[k] as Float).format("%.0f"), Graphics.TEXT_JUSTIFY_RIGHT);
         }
 
         // --- totals ---

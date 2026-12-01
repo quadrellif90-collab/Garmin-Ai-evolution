@@ -1,8 +1,9 @@
-using Toybox.Graphics;
+import Toybox.Lang;
+import Toybox.Graphics;
 
 // Ride: one big number, two secondary values, four configurable tiles.
 // The whole screen is tinted by the current zone so the effort is visible before it is read.
-class RidePage {
+class RidePage extends Page {
 
     function name() as String {
         return "Ride";
@@ -23,7 +24,7 @@ class RidePage {
         // big number
         var metric = "power";
         if (cfg.primary >= 0 && cfg.primary < cfg.mainMetrics.size()) {
-            metric = cfg.mainMetrics[cfg.primary];
+            metric = cfg.mainMetrics[cfg.primary] as String;
         }
 
         var value = "--";
@@ -65,7 +66,7 @@ class RidePage {
         var parts = [];
         for (var i = 0; i < cfg.mainMetrics.size(); i++) {
             if (i == cfg.primary) { continue; }
-            var key = cfg.mainMetrics[i];
+            var key = cfg.mainMetrics[i] as String;
             if (key.equals(primary)) { continue; }
             if (key.equals("power")) {
                 parts.add(e.hasPower ? (e.powerSmooth.format("%.0f") + " W") : "-- W");
@@ -79,8 +80,8 @@ class RidePage {
         dc.setColor(fg, Graphics.COLOR_TRANSPARENT);
         var third = w / 3;
         for (var k = 0; k < parts.size() && k < 2; k++) {
-            dc.drawText(third * (k + 1), y, DeviceProfile.valueFont(dc), parts[k],
-                        Graphics.TEXT_JUSTIFY_CENTER);
+            dc.drawText(third * (k + 1), y, DeviceProfile.valueFont(dc),
+                        (parts[k] as String), Graphics.TEXT_JUSTIFY_CENTER);
         }
     }
 
@@ -89,12 +90,12 @@ class RidePage {
                                status as Number, body as Number, m as Number) as Void {
         var w = dc.getWidth();
         var h = dc.getHeight();
-        var top = status + body * 0.45;
-        var tileH = (h - m - top) / 2 - 6;
+        var top = (status + body * 0.45).toNumber();
+        var tileH = ((h - m - top) / 2 - 6).toNumber();
         var tileW = (w - 3 * m) / 2;
 
         for (var i = 0; i < 4; i++) {
-            var label = (i < cfg.tiles.size()) ? cfg.tiles[i] : "--";
+            var label = (i < cfg.tiles.size()) ? (cfg.tiles[i] as String) : "--";
             var x = m + (i % 2) * (tileW + m);
             var y = top + (i / 2) * (tileH + 12);
 
@@ -128,8 +129,8 @@ class RidePage {
         for (var k = 0; k < n; k++) {
             var idx = e.tapeIdx - n + k;
             while (idx < 0) { idx += TAPE_LENGTH; }
-            var v = e.tape[idx];
-            if (v == null) { v = 0.0; }
+            var raw = e.tape[idx];
+            var v = (raw == null) ? 0.0 : (raw as Float);
             var px = x + (width * k) / (n - 1);
             var py = baseY - (v / maxV) * height;
             if (py < y) { py = y; }

@@ -1,6 +1,6 @@
-using Toybox.Activity;
-using Toybox.Lang;
-using Toybox.Math;
+import Toybox.Activity;
+import Toybox.Lang;
+import Toybox.Math;
 
 // 1 Hz engine. Everything expensive happens here, never in onUpdate().
 // Model references: docs/03-science.md
@@ -15,8 +15,6 @@ class Engine {
     hidden var _p as Array;
     hidden var _idx as Number = 0;
     hidden var _filled as Number = 0;
-    hidden var _tape as Array;
-    hidden var _tapeIdx as Number = 0;
 
     // NP
     hidden var _npRing as Array;
@@ -70,20 +68,19 @@ class Engine {
     var ascent as Float = 0.0;
     var grade as Float = 0.0;
     var vam as Float = 0.0;
-    var altitude as Float = 0.0;
     var climbActive as Boolean = false;
     var climbGain as Float = 0.0;
 
     var zone as Number = 0;
-    var zoneSeconds as Array = [0, 0, 0, 0, 0, 0, 0];
+    var zoneSeconds as Array<Number> = [0, 0, 0, 0, 0, 0, 0];
 
     var best5 as Float = 0.0;
     var best60 as Float = 0.0;
     var best300 as Float = 0.0;
     var best1200 as Float = 0.0;
-    var earlyBest300 as Float = 0.0;
-    var lateBest300 as Float = 0.0;
     var durability as Float = 1.0;
+    hidden var _earlyBest300 as Float = 0.0;
+    hidden var _lateBest300 as Float = 0.0;
 
     var lapNumber as Number = 1;
     var lapTime as Number = 0;
@@ -97,9 +94,8 @@ class Engine {
     function initialize(cfg as Config) {
         _cfg = cfg;
         _p = _newArray(SAMPLE_WINDOW);
-        _tape = _newArray(TAPE_LENGTH);
+        tape = _newArray(TAPE_LENGTH);
         _npRing = _newArray(NP_WINDOW_SAMPLES);
-        tape = _tape;
         wbal = _cfg.wprime;
     }
 
@@ -111,46 +107,17 @@ class Engine {
         return a;
     }
 
-    function reset() as Void {
-        for (var i = 0; i < SAMPLE_WINDOW; i++) { _p[i] = 0.0; }
-        for (var j = 0; j < TAPE_LENGTH; j++) { _tape[j] = 0.0; }
-        _idx = 0;
-        _filled = 0;
-        _tapeIdx = 0;
-        tapeIdx = 0;
-        _npAccum = 0.0;
-        _npCount = 0;
-        _subSum = 0.0;
-        _subCount = 0;
-        _lapPowerSum = 0.0;
-        _lapSamples = 0;
-        _lastTimerMs = -1;
-        _tick = 0;
-        kj = 0.0;
-        wbal = _cfg.wprime;
-        wbalPct = 100.0;
-        ascent = 0.0;
-        climbGain = 0.0;
-        best5 = 0.0;
-        best60 = 0.0;
-        best300 = 0.0;
-        best1200 = 0.0;
-        earlyBest300 = 0.0;
-        lateBest300 = 0.0;
-        durability = 1.0;
-        for (var k = 0; k < 7; k++) { zoneSeconds[k] = 0; }
-    }
-
     // ------------------------------------------------------------------
     // main entry, called once per second by the data field
     // ------------------------------------------------------------------
-    function update(info as Activity.Info) as Void {
+    function update(info as Activity.Info?) as Void {
         if (info == null) { return; }
         _tick++;
 
         var dt = 1.0;
-        if (info has :timerTime && info.timerTime != null) {
-            var ms = info.timerTime;
+        var timerRaw = (info has :timerTime) ? info.timerTime : null;
+        if (timerRaw != null) {
+            var ms = timerRaw as Number;
             if (_lastTimerMs >= 0) {
                 dt = (ms - _lastTimerMs) / 1000.0;
                 if (dt < 0.0) { dt = 0.0; }
@@ -159,14 +126,16 @@ class Engine {
             _lastTimerMs = ms;
         }
 
-        if (info has :elapsedTime && info.elapsedTime != null) {
-            elapsed = (info.elapsedTime / 1000).toNumber();   // ms -> s
+        var elapsedRaw = (info has :elapsedTime) ? info.elapsedTime : null;
+        if (elapsedRaw != null) {
+            elapsed = ((elapsedRaw as Number) / 1000).toNumber();   // ms -> s
         }
 
         var p = 0.0;
         hasPower = false;
-        if (info has :currentPower && info.currentPower != null) {
-            p = info.currentPower.toFloat();
+        var powerRaw = (info has :currentPower) ? info.currentPower : null;
+        if (powerRaw != null) {
+            p = (powerRaw as Number).toFloat();
             hasPower = true;
         }
         power = p;
@@ -182,9 +151,8 @@ class Engine {
         _p[_idx] = p;
         _idx = (_idx + 1) % SAMPLE_WINDOW;
         if (_filled < SAMPLE_WINDOW) { _filled++; }
-        _tape[_tapeIdx] = p;
-        _tapeIdx = (_tapeIdx + 1) % TAPE_LENGTH;
-        tapeIdx = _tapeIdx;
+        tape[tapeIdx] = p;
+        tapeIdx = (tapeIdx + 1) % TAPE_LENGTH;
 
         power30 = average(30);
         powerSmooth = _smoothed(p);
@@ -220,35 +188,43 @@ class Engine {
         while (i < 0) { i += SAMPLE_WINDOW; }
         var v = _p[i];
         if (v == null) { return 0.0; }
-        return v;
+        return v as Float;
     }
 
+    // Activity.Info fields are nullable: read each one into a local, check it, then cast.
     hidden function _updateSpeedAndHeart(info as Activity.Info) as Void {
-        if (info has :currentSpeed && info.currentSpeed != null) {
-            speedKmh = info.currentSpeed * 3.6;
+        var speedRaw = (info has :currentSpeed) ? info.currentSpeed : null;
+        if (speedRaw != null) {
+            speedKmh = (speedRaw as Number).toFloat() * 3.6;
         }
-        if (info has :averageSpeed && info.averageSpeed != null) {
-            speedAvg = info.averageSpeed * 3.6;
+        var avgSpeedRaw = (info has :averageSpeed) ? info.averageSpeed : null;
+        if (avgSpeedRaw != null) {
+            speedAvg = (avgSpeedRaw as Number).toFloat() * 3.6;
         }
-        if (info has :currentHeartRate && info.currentHeartRate != null) {
-            hr = info.currentHeartRate;
+        var hrRaw = (info has :currentHeartRate) ? info.currentHeartRate : null;
+        if (hrRaw != null) {
+            hr = (hrRaw as Number).toNumber();
             hasHr = true;
         }
-        if (info has :averageHeartRate && info.averageHeartRate != null) {
-            hrAvg = info.averageHeartRate;
+        var avgHrRaw = (info has :averageHeartRate) ? info.averageHeartRate : null;
+        if (avgHrRaw != null) {
+            hrAvg = (avgHrRaw as Number).toNumber();
         }
-        if (info has :currentCadence && info.currentCadence != null) {
-            cadence = info.currentCadence;
+        var cadenceRaw = (info has :currentCadence) ? info.currentCadence : null;
+        if (cadenceRaw != null) {
+            cadence = (cadenceRaw as Number).toNumber();
         }
     }
 
     hidden function _updateTotals(info as Activity.Info, dt as Float) as Void {
-        if (info has :elapsedDistance && info.elapsedDistance != null) {
-            distanceKm = info.elapsedDistance / 1000.0;
+        var distanceRaw = (info has :elapsedDistance) ? info.elapsedDistance : null;
+        if (distanceRaw != null) {
+            distanceKm = (distanceRaw as Number).toFloat() / 1000.0;
         }
         // The device already integrates ascent correctly; do not double count it.
-        if (info has :totalAscent && info.totalAscent != null) {
-            ascent = info.totalAscent.toFloat();
+        var ascentRaw = (info has :totalAscent) ? info.totalAscent : null;
+        if (ascentRaw != null) {
+            ascent = (ascentRaw as Number).toFloat();
         }
         if (hasPower && dt > 0.0) {
             kj += power * dt / 1000.0;
@@ -262,13 +238,13 @@ class Engine {
         var sum = 0.0;
         for (var k = 0; k < NP_WINDOW_SAMPLES; k++) {
             var v = _npRing[k];
-            if (v != null) { sum += v; }
+            if (v != null) { sum += v as Float; }
         }
         var avg30 = sum / NP_WINDOW_SAMPLES;
-        _npAccum += Math.pow(avg30, 4.0);
+        _npAccum += Math.pow(avg30, 4.0).toFloat();
         _npCount++;
 
-        np = Math.pow(_npAccum / _npCount, 0.25);
+        np = Math.pow(_npAccum / _npCount, 0.25).toFloat();
         if (_cfg.ftp > 0.0) {
             var intensity = np / _cfg.ftp;
             tss = (elapsed.toFloat() * np * intensity) / (_cfg.ftp * 3600.0) * 100.0;
@@ -288,8 +264,8 @@ class Engine {
             var meanSub = _subSum / _subCount;
             var dcp = cp - meanSub;
             if (dcp < 0.0) { dcp = 0.0; }
-            var tau = 546.0 * Math.pow(2.718281828, -0.01 * dcp) + 316.0;
-            wbal = wprime - (wprime - wbal) * Math.pow(2.718281828, -dt / tau);
+            var tau = 546.0 * Math.pow(2.718281828, -0.01 * dcp).toFloat() + 316.0;
+            wbal = wprime - (wprime - wbal) * Math.pow(2.718281828, -dt / tau).toFloat();
         }
 
         if (wbal < 0.0) { wbal = 0.0; }
@@ -329,16 +305,16 @@ class Engine {
             if (_filled >= 300) {
                 var m300 = average(300);
                 if (m300 > best300) { best300 = m300; }
-                if (kj < 1000.0 && m300 > earlyBest300) { earlyBest300 = m300; }
-                if (kj > DURABILITY_KJ && m300 > lateBest300) { lateBest300 = m300; }
+                if (kj < 1000.0 && m300 > _earlyBest300) { _earlyBest300 = m300; }
+                if (kj > DURABILITY_KJ && m300 > _lateBest300) { _lateBest300 = m300; }
             }
             if (_filled >= 1200) {
                 var m1200 = average(1200);
                 if (m1200 > best1200) { best1200 = m1200; }
             }
         }
-        if (earlyBest300 > 0.0 && lateBest300 > 0.0) {
-            durability = lateBest300 / earlyBest300;
+        if (_earlyBest300 > 0.0 && _lateBest300 > 0.0) {
+            durability = _lateBest300 / _earlyBest300;
         }
     }
 
@@ -367,8 +343,9 @@ class Engine {
 
     hidden function _updateTerrain(info as Activity.Info, dt as Float) as Void {
         var deltaAlt = 0.0;
-        if (info has :altitude && info.altitude != null) {
-            altitude = info.altitude;
+        var altitudeRaw = (info has :altitude) ? info.altitude : null;
+        if (altitudeRaw != null) {
+            var altitude = (altitudeRaw as Number).toFloat();
             if (_hasAlt) {
                 deltaAlt = altitude - _lastAlt;
                 if (climbActive && deltaAlt > 0.0 && deltaAlt < 5.0) {

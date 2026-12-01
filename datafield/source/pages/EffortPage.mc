@@ -1,8 +1,9 @@
-using Toybox.Graphics;
+import Toybox.Lang;
+import Toybox.Graphics;
 
 // Effort: the last 10 minutes of power as a colored tape, the W' balance left,
 // and the current climb.
-class EffortPage {
+class EffortPage extends Page {
 
     function name() as String {
         return "Effort";
@@ -49,8 +50,8 @@ class EffortPage {
         for (var i = 0; i < cols; i++) {
             var idx = e.tapeIdx - cols + i;
             while (idx < 0) { idx += TAPE_LENGTH; }
-            var v = e.tape[idx];
-            if (v == null) { v = 0.0; }
+            var raw = e.tape[idx];
+            var v = (raw == null) ? 0.0 : (raw as Float);
             var barH = (v / 600.0) * tapeH;
             if (barH > tapeH) { barH = tapeH; }
             if (barH < 1.0 && v > 0.0) { barH = 1.0; }
@@ -91,6 +92,7 @@ class EffortPage {
                         e.grade.format("%.1f") + "%", Graphics.TEXT_JUSTIFY_RIGHT);
             dc.setColor(Palette.muted(light), Graphics.COLOR_TRANSPARENT);
             dc.drawText(m + 6, cardY + 22 + dc.getFontHeight(DeviceProfile.valueFont(dc)),
+                        DeviceProfile.labelFont(dc),
                         "VAM " + e.vam.format("%.0f") + " m/h",
                         Graphics.TEXT_JUSTIFY_LEFT);
         } else {
