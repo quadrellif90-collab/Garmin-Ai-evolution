@@ -48,7 +48,7 @@ class EffortPage {
 
         for (var i = 0; i < cols; i++) {
             var idx = e.tapeIdx - cols + i;
-            while (idx < 0) { idx += Engine.TAPE; }
+            while (idx < 0) { idx += TAPE_LENGTH; }
             var v = e.tape[idx];
             if (v == null) { v = 0.0; }
             var barH = (v / 600.0) * tapeH;
