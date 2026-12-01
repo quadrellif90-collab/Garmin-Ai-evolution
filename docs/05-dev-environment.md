@@ -44,7 +44,7 @@ Per una macchina headless (container, CI) l'alternativa è un archivio pubblico 
 progetti Connect IQ su GitHub:
 
 ```bash
-./scripts/fetch-devices.sh          # scarica, verifica sha256 ed estrae in ~/.Garmin/ConnectIQ/Devices
+bash scripts/fetch-devices.sh       # scarica, verifica sha256 ed estrae in ~/.Garmin/ConnectIQ/Devices
 ```
 
 Sorgente e hash sono fissati nello script:
@@ -75,8 +75,11 @@ perdi non puoi più aggiornare la stessa app sullo store.
 monkeyc -d edge1030plus -f datafield/monkey.jungle -o out/aievolution.prg -y developer_key.der
 # BUILD SUCCESSFUL
 
-./scripts/build.sh                  # tutti i device del manifest, un .prg ciascuno
+bash scripts/build.sh               # tutti i device del manifest, un .prg ciascuno
 ```
+
+I file aggiunti via API GitHub sono 644: se il bit di esecuzione manca, fai una volta
+`chmod +x scripts/*.sh` dopo il clone.
 
 `scripts/build.sh` accetta `CONNECTIQ_SDK_DIR`, `CIQ_DEVELOPER_KEY`, `OUT_DIR` e `DEVICES`.
 La build (typecheck `-l 1`) passa su tutti i device dichiarati — edge1030, edge1030plus, edge1040,
@@ -105,7 +108,7 @@ per i campi scritti nel FIT.
 ```bash
 cd coach && python3 -m unittest discover -s tests -v
 python3 -c "import xml.dom.minidom as m; [m.parse(f) for f in ['datafield/manifest.xml','datafield/resources/strings/strings.xml','datafield/resources/settings/settings.xml','datafield/resources/properties/properties.xml','datafield/resources/drawables/drawables.xml']]"
-./scripts/build.sh
+bash scripts/build.sh
 ```
 
 Sul simulatore: i tre layout (282×470, 246×322, 480×800), con e senza potenza, tema chiaro e scuro,
