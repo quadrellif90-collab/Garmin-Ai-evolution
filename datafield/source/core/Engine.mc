@@ -47,7 +47,6 @@ class Engine {
     var ftpAuto as Float = 0.0;
     var cpAuto as Float = 0.0;
     var wprimeAuto as Float = 0.0;
-    var profileAuto as Boolean = false;
     hidden var _wprimePrev as Float = 0.0;
 
     // ---- published values (read by the pages) ----
@@ -365,7 +364,6 @@ class Engine {
         cpEff = (cpPick > 0.0) ? cpPick : ftpEff;
         var wPick = (_cfg.wprime > 0.0) ? _cfg.wprime : wprimeAuto;
         wprimeEff = (wPick > 0.0) ? wPick : 20000.0;
-        profileAuto = (_cfg.ftp <= 0.0 && ftpAuto > 0.0);
 
         // When the estimate moves W', keep the balance at the same percentage instead of
         // letting a bigger reservoir look like a device fault.
