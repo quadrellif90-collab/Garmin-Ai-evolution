@@ -42,7 +42,7 @@ screenshot del simulatore nei tre formati.
 | S1.2 | Settings v1 (properties + settings.xml) | modifiche dal telefono arrivano al device al sync |
 | S1.3 | **Ride**: numero grande (potenza/velocità/FC), due secondari, 4 tile con mini-grafico | 40+ valori selezionabili, nessun `--` con sensori presenti |
 | S1.4 | **Effort**: nastro potenza 10 min, W'balance, card salita (profilo, pendenza, VAM, m) | W'bal coerente con GoldenCheetah ±1 kJ |
-| S1.5 | **Lap** e **Analysis**: confronto lap precedente, tempo in zona, best 5 s/1/5/20 min, NP, TSS, lavoro, dislivello | NP/TSS identici a intervals.icu su 10 ride |
+| S1.5 | **Lap** e **Analysis**: confronto lap precedente, tempo in zona, best 5 s/2/5/20 min, NP, TSS, lavoro, dislivello | NP/TSS identici a intervals.icu su 10 ride |
 
 **Gate M1**: 4 pagine fluide a 1 Hz; memoria < 100 KB; batteria Δ < 2%/h rispetto a un campo
 nativo; nessun crash in 10 h di registrazione.
