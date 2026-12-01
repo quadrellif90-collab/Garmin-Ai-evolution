@@ -41,7 +41,8 @@ Tre gesti, nessun menu sul device durante la corsa:
 
 ### 2.5 Analysis
 - Tempo in zona, migliori potenze 5 s / 2 min / 5 min / 20 min, NP, TSS, dislivello, lavoro.
-- I best 2/5/20 min sono gli stessi punti usati per stimare CP e W', e sotto quei valori compaiono CP e W' stimati: si legge sia il risultato del fit sia i punti che lo alimentano.
+- I best 2/5/20 min sono gli stessi punti usati per stimare CP e W', e sotto quei valori compaiono CP e W': si legge sia il risultato del fit sia i punti che lo alimentano.
+- Accanto a CP e W' un suffisso dice l'origine del numero: `man` = inserito nelle impostazioni (o spinto dal coach), `auto` = stimato a bordo dal fit, `def` = default (250 W / 20 kJ) usato finché il fit non è possibile. Un valore impostato a mano non si confonde con uno calcolato.
 
 ### 2.6 Body
 - Carboidrati e grassi ossidati dalla potenza.
