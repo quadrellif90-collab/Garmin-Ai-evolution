@@ -1,0 +1,55 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  model:
+    name: model tests (python)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: run unit tests
+        working-directory: coach
+        run: python -m unittest discover -s tests -v
+
+  resources:
+    name: resources (xml)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: parse manifest, strings and settings
+        run: |
+          python - <<'PY'
+          import xml.dom.minidom as m
+          files = [
+              "datafield/manifest.xml",
+              "datafield/resources/strings/strings.xml",
+              "datafield/resources/settings/settings.xml",
+              "datafield/resources/properties/properties.xml",
+          ]
+          for f in files:
+              m.parse(f)
+              print("ok", f)
+          PY
+
+  monkeyc:
+    name: build (monkeyc, requires SDK)
+    runs-on: ubuntu-latest
+    # The Connect IQ SDK is not redistributable in CI cache: this job runs only when a
+    # self-hosted runner with the SDK installed is available (docs/05-dev-environment.md).
+    if: false
+    steps:
+      - uses: actions/checkout@v4
+      - name: build edge1030plus
+        run: |
+          monkeyc -d edge1030plus -f datafield/monkey.jungle \
+                  -o out/aievolution.prg -y "$CIQ_DEVELOPER_KEY"

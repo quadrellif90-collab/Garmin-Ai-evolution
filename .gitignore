@@ -1,0 +1,25 @@
+# Connect IQ build output
+*.prg
+*.iq
+*.barrel
+/bin/
+/out/
+build/
+
+# Secrets / signing keys
+*.der
+*.pem
+*.jks
+.env
+.env.*
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
