@@ -25,6 +25,30 @@ dipendono da un test di 20 o 60 minuti.
 **Limiti**: CP/W′ assumono capacità finita e recupero modellabile; sotto i 2 minuti il modello a
 2 parametri perde validità, da qui Pmax nel modello a 3.
 
+### 1.1 Profilo a bordo: 0 = stima automatica
+
+Su un data field Connect IQ non si può leggere l'FTP del profilo Garmin né lo storico FIT: la
+piattaforma non espone queste API. Per non obbligare a inserire i numeri a mano, **FTP, CP e W′
+a 0 nelle impostazioni significano «stimami», non zero watt**. Il motore li ricava dall'uscita in
+corso e li aggiorna da solo mentre i best effort migliorano:
+
+```
+FTP    = 0.95 · best20min                      (Coggan)
+CP, W′ = fit lineare di P su 1/t sui best 1, 5 e 20 min
+```
+
+Il fit è lo stesso `P = CP + W′/t` del coach (`aicoach.model.critical_power_2p`) e viene
+applicato solo se il risultato è plausibile: CP 50–600 W, W′ 3–40 kJ, r² ≥ 0.9. La copia sul
+device (`Engine._fitCp`) e quella Python sono legate da `coach/tests/test_fit_cp.py`, che le
+confronta sugli stessi tre punti e verifica anche che il device usi ancora 60/300/1200 s.
+
+Precedenza dei valori, per ogni grandezza: **impostazione manuale > stima > default**
+(250 W di FTP/CP, 20 kJ di W′). Quindi un valore inserito a mano, o quello spinto dal coach,
+vince sempre; se non c'è nulla da stimare (uscita troppo corta) restano i default.
+
+Non derivabili dalla potenza e quindi lasciati manuali: peso e VO2max (nessuna pagina del device
+li usa oggi), FC massima e di soglia.
+
 ## 2. W′ balance
 
 Modello integrale (Skiba et al. 2012), riferimento per la validazione:

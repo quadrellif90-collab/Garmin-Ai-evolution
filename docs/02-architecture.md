@@ -88,9 +88,14 @@ Se sfora: decimazione a 1 valore/2 s per i grafici lunghi, mai più buffer.
 ```
 
 Regole:
-- il device **non** calcola il profilo: lo riceve, lo mostra ("profilo v7") e lo usa.
+- il device **non** calcola il profilo completo: lo riceve, lo mostra ("profilo v7") e lo usa.
+- **FTP, CP e W′ a 0 nelle impostazioni significano "stima automatica", non zero watt**: il
+device li deriva dall'uscita in corso (`Engine._updateProfile()`), li aggiorna mentre i best
+effort migliorano e li usa per zone, TSS, W′bal e fueling. Un valore manuale (o quello
+spinto dal coach) vince sempre sulla stima; se non c'è né l'uno né l'altra restano i default
+(250 W, 20 kJ). Dettaglio delle formule: [03-science.md](03-science.md) §1.1.
 - ogni campo ha un fallback manuale nelle impostazioni: se il servizio non gira, l'app funziona
-  identica a EdgePro.
+  identica a EdgePro, con il profilo stimato a bordo.
 - il profilo è immutabile e versionato; rollback = ripubblicare la versione precedente.
 
 ## 6. Dove vivono le verità
