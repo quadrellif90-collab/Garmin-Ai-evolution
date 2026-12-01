@@ -55,7 +55,7 @@ class EffortPage extends Page {
             var barH = (v / 600.0) * tapeH;
             if (barH > tapeH) { barH = tapeH; }
             if (barH < 1.0 && v > 0.0) { barH = 1.0; }
-            dc.setColor(Palette.zone(cfg.zoneOf(v)), Graphics.COLOR_TRANSPARENT);
+            dc.setColor(Palette.zone(cfg.zoneOf(v, e.cpEff)), Graphics.COLOR_TRANSPARENT);
             dc.fillRectangle(m + i, baseline - barH.toNumber(), 1, barH.toNumber());
         }
 
