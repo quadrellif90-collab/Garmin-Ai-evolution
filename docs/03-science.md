@@ -34,13 +34,17 @@ corso e li aggiorna da solo mentre i best effort migliorano:
 
 ```
 FTP    = 0.95 · best20min                      (Coggan)
-CP, W′ = fit lineare di P su 1/t sui best 1, 5 e 20 min
+CP, W′ = fit lineare di P su 1/t sui best 2, 5 e 20 min
 ```
 
 Il fit è lo stesso `P = CP + W′/t` del coach (`aicoach.model.critical_power_2p`) e viene
-applicato solo se il risultato è plausibile: CP 50–600 W, W′ 3–40 kJ, r² ≥ 0.9. La copia sul
-device (`Engine._fitCp`) e quella Python sono legate da `coach/tests/test_fit_cp.py`, che le
-confronta sugli stessi tre punti e verifica anche che il device usi ancora 60/300/1200 s.
+applicato solo se il risultato è plausibile: CP 50–600 W, W′ 3–40 kJ, r² ≥ 0.9. Device e
+coach usano gli stessi tre punti, 2, 5 e 20 min (`PROFILE_DURATIONS` in
+`coach/aicoach/model.py`, `Engine._fitCp` sul device), quindi il profilo stimato a bordo e
+quello calcolato dai FIT descrivono la stessa curva. Il legame è tenuto da
+`coach/tests/test_fit_cp.py`, che confronta le due implementazioni sugli stessi punti,
+verifica che `build_profile` usi gli stessi punti del device e che il device usi ancora
+120/300/1200 s.
 
 Precedenza dei valori, per ogni grandezza: **impostazione manuale > stima > default**
 (250 W di FTP/CP, 20 kJ di W′). Quindi un valore inserito a mano, o quello spinto dal coach,
