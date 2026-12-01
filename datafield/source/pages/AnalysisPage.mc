@@ -1,0 +1,92 @@
+using Toybox.Graphics;
+
+// Analysis: where the ride has been spent, what the best efforts are, and how durable
+// the power is late in the ride.
+class AnalysisPage {
+
+    function name() as String {
+        return "Analysis";
+    }
+
+    function draw(dc as Graphics.Dc, e as Engine, cfg as Config,
+                  fg as Number, bg as Number, light as Boolean) as Void {
+        var w = dc.getWidth();
+        var h = dc.getHeight();
+        var m = DeviceProfile.margin(dc);
+        var status = DeviceProfile.statusHeight(dc);
+        var body = h - status;
+
+        // --- time in zones, left column ---
+        var maxSeconds = 1;
+        for (var i = 0; i < 7; i++) {
+            if (e.zoneSeconds[i] > maxSeconds) { maxSeconds = e.zoneSeconds[i]; }
+        }
+
+        var top = status + 6;
+        var rowH = (body * 0.42) / 7;
+        var barW = w * 0.46;
+
+        for (var z = 0; z < 7; z++) {
+            var y = top + z * rowH;
+            dc.setColor(Palette.muted(light), Graphics.COLOR_TRANSPARENT);
+            dc.drawText(m, y, DeviceProfile.labelFont(dc), "Z" + (z + 1).toString(),
+                        Graphics.TEXT_JUSTIFY_LEFT);
+
+            var seconds = e.zoneSeconds[z];
+            var width = (barW * seconds / maxSeconds).toNumber();
+            if (width < 1 && seconds > 0) { width = 1; }
+
+            dc.setColor(Palette.zone(z), Graphics.COLOR_TRANSPARENT);
+            if (width > 0) {
+                dc.fillRectangle(m + 22, y + 2, width, rowH - 4);
+            }
+
+            dc.setColor(Palette.muted(light), Graphics.COLOR_TRANSPARENT);
+            dc.drawText(m + 22 + width + 4, y, DeviceProfile.labelFont(dc),
+                        Format.duration(seconds), Graphics.TEXT_JUSTIFY_LEFT);
+        }
+
+        // --- best efforts ---
+        var colX = w * 0.60;
+        var bestY = top;
+        dc.setColor(Palette.muted(light), Graphics.COLOR_TRANSPARENT);
+        dc.drawText(colX, bestY, DeviceProfile.labelFont(dc), "BEST",
+                    Graphics.TEXT_JUSTIFY_LEFT);
+
+        var labels = ["5s", "1m", "5m", "20m"];
+        var values = [e.best5, e.best60, e.best300, e.best1200];
+        for (var k = 0; k < 4; k++) {
+            var y = bestY + 16 + k * 18;
+            dc.setColor(Palette.muted(light), Graphics.COLOR_TRANSPARENT);
+            dc.drawText(colX, y, DeviceProfile.labelFont(dc), labels[k],
+                        Graphics.TEXT_JUSTIFY_LEFT);
+            dc.setColor(fg, Graphics.COLOR_TRANSPARENT);
+            dc.drawText(w - m, y, DeviceProfile.labelFont(dc),
+                        values[k].format("%.0f"), Graphics.TEXT_JUSTIFY_RIGHT);
+        }
+
+        // --- totals ---
+        var totY = top + body * 0.50;
+        dc.setColor(light ? 0xD6D3D1 : 0x292524, Graphics.COLOR_TRANSPARENT);
+        dc.drawLine(m, totY - 8, w - m, totY - 8);
+
+        var items = [
+            ["NP", e.np.format("%.0f") + " W"],
+            ["TSS", e.tss.format("%.0f")],
+            ["WORK", Format.kilojoule(e.kj)],
+            ["ASCENT", e.ascent.format("%.0f") + " m"],
+            ["DURABILITY", (e.durability * 100.0).format("%.0f") + "%"]
+        ];
+
+        var lineH = (h - m - totY) / items.size();
+        for (var i = 0; i < items.size(); i++) {
+            var y = totY + i * lineH;
+            dc.setColor(Palette.muted(light), Graphics.COLOR_TRANSPARENT);
+            dc.drawText(m, y, DeviceProfile.labelFont(dc), items[i][0],
+                        Graphics.TEXT_JUSTIFY_LEFT);
+            dc.setColor(fg, Graphics.COLOR_TRANSPARENT);
+            dc.drawText(w - m, y, DeviceProfile.valueFont(dc), items[i][1],
+                        Graphics.TEXT_JUSTIFY_RIGHT);
+        }
+    }
+}
