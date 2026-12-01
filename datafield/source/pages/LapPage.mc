@@ -25,10 +25,10 @@ class LapPage extends Page {
         var rows = ["TIME", "POWER", "DISTANCE"];
         var current = [Format.duration(e.lapTime),
                        e.lapPower.format("%.0f") + " W",
-                       "-"];
+                       e.lapDistanceKm.format("%.2f") + " km"];
         var previous = [Format.duration(e.prevLapTime),
                         e.prevLapPower.format("%.0f") + " W",
-                        "-"];
+                        e.prevLapDistanceKm.format("%.2f") + " km"];
 
         var top = status + body * 0.16;
         var rowH = body * 0.18;
@@ -51,8 +51,8 @@ class LapPage extends Page {
             dc.drawLine(m, y + rowH - 6, w - m, y + rowH - 6);
         }
 
-        // distance is taken from the activity total: a lap reset is detected on device,
-        // the per-lap distance needs Activity.Info lap fields and is tracked in S1.5.
+        // The lap distance comes from the engine: odometer at the lap minus the odometer
+        // at the previous lap, so it needs no Activity.Info lap field.
         dc.setColor(Palette.muted(light), Graphics.COLOR_TRANSPARENT);
         dc.drawText(m, h - m - 14, DeviceProfile.labelFont(dc),
                     "total " + e.distanceKm.format("%.1f") + " km",

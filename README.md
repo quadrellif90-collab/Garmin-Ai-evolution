@@ -7,17 +7,17 @@ e un profilo atleta che si aggiorna da solo con i tuoi dati.
 Nasce come alternativa *scientificamente aggiornata* a [EdgePro – Ride by Effort](https://edgepro.bike):
 ne riproduce l'esperienza (8 pagine, 40+ valori, impostazioni da telefono), ne corregge il
 modello fisiologico (Critical Power al posto del solo FTP, W'balance a equazione differenziale,
-durabilita, fueling e calore) e aggiunge il pezzo che oggi manca: **il campo impara dai tuoi
+durabilità, fueling e calore) e aggiunge il pezzo che oggi manca: **il campo impara dai tuoi
 dati Garmin invece di aspettare che tu inserisca FTP e W' a mano**.
 
 ## Stato
 
 | Fase | Stato |
 | --- | --- |
-| M0 – Fondamenta, toolchain, CI | in corso |
-| M1 – Core data field e parita pagine Ride/Effort/Lap/Analysis | scaffold pronto |
-| M2 – Parita pagine Weather/Body/Workout/Bike | backlog |
-| M3 – Motore scientifico v2 (CP 3 parametri, W'bal ODE, durabilita, DFA-a1) | backlog |
+| M0 – Fondamenta, toolchain, CI | toolchain e CI verdi |
+| M1 – Core data field e parità pagine Ride/Effort/Lap/Analysis | scaffold pronto |
+| M2 – Parità pagine Weather/Body/Workout/Bike | backlog |
+| M3 – Motore scientifico v2 (CP 3 parametri, W'bal ODE, durabilità, DFA-a1) | backlog |
 | M4 – Auto-apprendimento (FIT fields + AI Coach service) | backlog |
 | M5 – Beta chiusa su strada | backlog |
 | M6 – Release 1.0 su Connect IQ Store | backlog |
@@ -25,13 +25,13 @@ dati Garmin invece di aspettare che tu inserisca FTP e W' a mano**.
 
 Dettaglio di step, criteri di accettazione e gate di uscita: [ROADMAP.md](ROADMAP.md).
 
-## Cosa c'e dentro
+## Cosa c'è dentro
 
 Tre componenti, ognuno con un compito preciso:
 
 1. **`datafield/`** – l'app Monkey C che gira sull'Edge. Disegna, calcola a 1 Hz, non fa rete
-   (un data field non ha accesso a internet: e un vincolo della piattaforma, non una scelta).
-2. **`coach/`** – il motore "AI": legge i FIT delle tue uscite, stima CP/W', durabilita,
+   (un data field non ha accesso a internet: è un vincolo della piattaforma, non una scelta).
+2. **`coach/`** – il motore "AI": legge i FIT delle tue uscite, stima CP/W', durabilità,
    fueling e calore, produce un profilo atleta versionato. Gira dove vuoi tu (self-host).
 3. **Connect IQ settings + FIT developer fields** – il ponte fra i due: il profilo scende
    sul device come impostazioni, i metrici calcolati risalgono nel FIT per il ricalcolo.
@@ -54,22 +54,30 @@ ROADMAP.md            milestone, step, criteri di accettazione
 
 ## Quickstart sviluppatore
 
-Requisiti: Connect IQ SDK 7.x/8.x, VS Code + estensione Monkey C, una developer key.
+Requisiti: JDK 21, Connect IQ SDK **9.2.0** (verificato), le definizioni device (non sono nello zip
+dell'SDK), una developer key. VS Code + estensione Monkey C sono opzionali, servono solo per il
+simulatore con debugger.
 
 ```bash
-# 1. chiave di firma (una volta sola)
+# 1. definizioni device (una volta sola, ~95 MB, sha256 verificato)
+bash scripts/fetch-devices.sh
+
+# 2. chiave di firma (una volta sola)
 openssl genrsa -out developer_key.pem 4096
 openssl pkcs8 -topk8 -inform PEM -outform DER -in developer_key.pem -out developer_key.der -nocrypt
 
-# 2. build per Edge 1030 Plus
+# 3. build per Edge 1030 Plus
 monkeyc -d edge1030plus -f datafield/monkey.jungle \
         -o out/aievolution.prg -y developer_key.der
 
-# 3. simulatore
+# 4. build per tutti i device del manifest (11 Edge)
+CONNECTIQ_SDK_DIR=~/connectiq-sdk bash scripts/build.sh
+
+# 5. simulatore
 connectiq &
 monkeydo out/aievolution.prg edge1030plus
 
-# 4. test del motore di analisi
+# 6. test del motore di analisi
 python3 -m unittest discover -s coach/tests -v
 ```
 
@@ -77,7 +85,7 @@ Dettagli, insidie e sideload su device: [docs/05-dev-environment.md](docs/05-dev
 
 ## Documenti
 
-- [Specifica di prodotto e matrice di parita con EdgePro](docs/01-product-spec.md)
+- [Specifica di prodotto e matrice di parità con EdgePro](docs/01-product-spec.md)
 - [Architettura](docs/02-architecture.md)
 - [Base scientifica e formule](docs/03-science.md)
 - [Dati Garmin e privacy](docs/04-data-privacy.md)

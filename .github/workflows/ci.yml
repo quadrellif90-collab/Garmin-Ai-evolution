@@ -35,6 +35,7 @@ jobs:
               "datafield/resources/strings/strings.xml",
               "datafield/resources/settings/settings.xml",
               "datafield/resources/properties/properties.xml",
+              "datafield/resources/drawables/drawables.xml",
           ]
           for f in files:
               m.parse(f)
@@ -42,14 +43,58 @@ jobs:
           PY
 
   monkeyc:
-    name: build (monkeyc, requires SDK)
+    name: build (monkeyc, SDK 9.2.0)
     runs-on: ubuntu-latest
-    # The Connect IQ SDK is not redistributable in CI cache: this job runs only when a
-    # self-hosted runner with the SDK installed is available (docs/05-dev-environment.md).
-    if: false
+    env:
+      SDK_VERSION: 9.2.0
+      SDK_FILE: connectiq-sdk-lin-9.2.0-2026-06-09-92a1605b2.zip
+      SDK_DIR: ${{ github.workspace }}/connectiq-sdk
     steps:
       - uses: actions/checkout@v4
-      - name: build edge1030plus
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: cache device definitions
+        uses: actions/cache@v4
+        with:
+          path: ~/.Garmin/ConnectIQ/Devices
+          key: ciq-devices-329ebb68
+
+      - name: install SDK ${{ env.SDK_VERSION }}
         run: |
-          monkeyc -d edge1030plus -f datafield/monkey.jungle \
-                  -o out/aievolution.prg -y "$CIQ_DEVELOPER_KEY"
+          curl -fsSL -o "$RUNNER_TEMP/sdk.zip" \
+            "https://developer.garmin.com/downloads/connect-iq/sdks/$SDK_FILE"
+          mkdir -p "$SDK_DIR"
+          unzip -q "$RUNNER_TEMP/sdk.zip" -d "$SDK_DIR"
+          echo "$SDK_DIR/bin" >> "$GITHUB_PATH"
+          monkeyc -v
+
+      - name: install device definitions
+        run: bash scripts/fetch-devices.sh
+
+      - name: developer key (ephemeral, build only)
+        run: |
+          openssl genrsa -out developer_key.pem 4096
+          openssl pkcs8 -topk8 -inform PEM -outform DER -in developer_key.pem \
+            -out developer_key.der -nocrypt
+
+      - name: build every declared device
+        run: |
+          CONNECTIQ_SDK_DIR="$SDK_DIR" \
+          CIQ_DEVELOPER_KEY=developer_key.der \
+          OUT_DIR=out \
+          bash scripts/build.sh
+
+      - name: strict typecheck (edge1030plus)
+        run: |
+          monkeyc -l 3 -d edge1030plus -f datafield/monkey.jungle \
+                  -o out/edge1030plus-strict.prg -y developer_key.der
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: prg
+          path: out/*.prg
+          if-no-files-found: error
