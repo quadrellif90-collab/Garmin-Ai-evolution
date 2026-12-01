@@ -86,6 +86,7 @@ class Engine {
 
     var best5 as Float = 0.0;
     var best60 as Float = 0.0;
+    var best120 as Float = 0.0;
     var best300 as Float = 0.0;
     var best1200 as Float = 0.0;
     var durability as Float = 1.0;
@@ -314,6 +315,10 @@ class Engine {
             if (m60 > best60) { best60 = m60; }
         }
         if (_tick % 15 == 0) {
+            if (_filled >= 120) {
+                var m120 = average(120);
+                if (m120 > best120) { best120 = m120; }
+            }
             if (_filled >= 300) {
                 var m300 = average(300);
                 if (m300 > best300) { best300 = m300; }
@@ -344,11 +349,13 @@ class Engine {
             ftpAuto = 0.95 * best1200;
         }
 
-        // CP and W' from the best 1, 5 and 20 min, with the same least-squares fit as
-        // coach/aicoach/model.py:critical_power_2p. Accepted only when the result is
-        // physiologically plausible and the fit is tight, never from noise.
-        if (best60 > 0.0 && best300 > 0.0 && best1200 > 0.0) {
-            var fit = _fitCp(best60, best300, best1200);
+        // CP and W' from the best 2, 5 and 20 min, with the same least-squares fit as
+        // coach/aicoach/model.py:critical_power_2p. These are exactly the points the coach
+        // fits in build_profile (PROFILE_DURATIONS): change one side, change the other.
+        // Accepted only when the result is physiologically plausible and the fit is tight,
+        // never from noise.
+        if (best120 > 0.0 && best300 > 0.0 && best1200 > 0.0) {
+            var fit = _fitCp(best120, best300, best1200);
             var cp = fit[0] as Float;
             var wp = fit[1] as Float;
             var r2 = fit[2] as Float;
@@ -376,9 +383,9 @@ class Engine {
 
     // Least squares of P = CP + W'/t on three best-effort points. Returns [CP, W', r2];
     // [0, 0, 0] when the points cannot give a line.
-    hidden function _fitCp(p1 as Float, p5 as Float, p20 as Float) as Array {
-        var xs = [1.0 / 60.0, 1.0 / 300.0, 1.0 / 1200.0];
-        var ys = [p1, p5, p20];
+    hidden function _fitCp(p2 as Float, p5 as Float, p20 as Float) as Array {
+        var xs = [1.0 / 120.0, 1.0 / 300.0, 1.0 / 1200.0];
+        var ys = [p2, p5, p20];
 
         var n = 3;
         var mx = 0.0;
