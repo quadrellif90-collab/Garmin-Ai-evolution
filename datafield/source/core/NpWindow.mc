@@ -54,8 +54,4 @@ class NpWindow {
         if (_count <= 0) { return 0.0; }
         return Math.pow(_accum / _count, 0.25).toFloat();
     }
-
-    function samples() as Number {
-        return _count;
-    }
 }
