@@ -28,3 +28,13 @@ python3 -m unittest discover -s tests -v
 I test coprono: recupero di CP/W′ da dati sintetici, deplezione e ricostituzione di W′bal,
 NP/TSS, MMP, ossidazione dei substrati con controllo di plausibilità energetica, heat strain,
 durabilità, round-trip del CdA, DFA-α1 su rumore bianco, costruzione del profilo.
+
+## Cosa arriva in M4
+
+- ingest: lettura dei file FIT caricati a mano, con API personale Garmin come opzione.
+- store: profilo JSON versionato, con changelog e ripristino.
+- cli: un solo comando build con cartella di input e file di output.
+- backtest: confronto delle metriche a bordo con quelle calcolate dal FIT.
+
+Regole: nessuna dipendenza obbligatoria, nessuna rete per impostazione predefinita, nessun
+dato personale nei test.
