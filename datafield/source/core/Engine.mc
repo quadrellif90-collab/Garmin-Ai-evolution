@@ -85,8 +85,11 @@ class Engine {
     var lapNumber as Number = 1;
     var lapTime as Number = 0;
     var lapPower as Float = 0.0;
+    var lapDistanceKm as Float = 0.0;
     var prevLapTime as Number = 0;
     var prevLapPower as Float = 0.0;
+    var prevLapDistanceKm as Float = 0.0;
+    hidden var _lapStartKm as Float = 0.0;
 
     var tape as Array;
     var tapeIdx as Number = 0;
@@ -142,6 +145,10 @@ class Engine {
 
         _updateSpeedAndHeart(info);
         _updateTotals(info, dt);
+
+        // The lap distance is the difference from the odometer at the last lap.
+        lapDistanceKm = distanceKm - _lapStartKm;
+        if (lapDistanceKm < 0.0) { lapDistanceKm = 0.0; }
 
         // Timer paused (auto-pause, stop): no accumulation, no fake samples.
         if (dt <= 0.0) {
@@ -388,8 +395,11 @@ class Engine {
     function onLap() as Void {
         prevLapTime = lapTime;
         prevLapPower = lapPower;
+        prevLapDistanceKm = lapDistanceKm;
         lapTime = 0;
         lapPower = 0.0;
+        lapDistanceKm = 0.0;
+        _lapStartKm = distanceKm;
         _lapPowerSum = 0.0;
         _lapSamples = 0;
         lapNumber++;
