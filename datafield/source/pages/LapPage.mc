@@ -22,12 +22,12 @@ class LapPage extends Page {
         dc.drawText(w - m, status + 4, DeviceProfile.labelFont(dc),
                     "vs previous", Graphics.TEXT_JUSTIFY_RIGHT);
 
-        var rows = ["TIME", "POWER", "DISTANCE"];
+        var rows = ["TIME", "POWER avg / NP", "DISTANCE"];
         var current = [Format.duration(e.lapTime),
-                       e.lapPower.format("%.0f") + " W",
+                       e.lapPower.format("%.0f") + " / " + e.lapNp.format("%.0f") + " W",
                        e.lapDistanceKm.format("%.2f") + " km"];
         var previous = [Format.duration(e.prevLapTime),
-                        e.prevLapPower.format("%.0f") + " W",
+                        e.prevLapPower.format("%.0f") + " / " + e.prevLapNp.format("%.0f") + " W",
                         e.prevLapDistanceKm.format("%.2f") + " km"];
 
         var top = status + body * 0.16;

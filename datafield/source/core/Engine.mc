@@ -85,11 +85,17 @@ class Engine {
     var lapNumber as Number = 1;
     var lapTime as Number = 0;
     var lapPower as Float = 0.0;
+    var lapNp as Float = 0.0;
     var lapDistanceKm as Float = 0.0;
     var prevLapTime as Number = 0;
     var prevLapPower as Float = 0.0;
+    var prevLapNp as Float = 0.0;
     var prevLapDistanceKm as Float = 0.0;
     hidden var _lapStartKm as Float = 0.0;
+    hidden var _lapNpRing as Array;
+    hidden var _lapNpIdx as Number = 0;
+    hidden var _lapNpAccum as Float = 0.0;
+    hidden var _lapNpCount as Number = 0;
 
     var tape as Array;
     var tapeIdx as Number = 0;
@@ -99,6 +105,7 @@ class Engine {
         _p = _newArray(SAMPLE_WINDOW);
         tape = _newArray(TAPE_LENGTH);
         _npRing = _newArray(NP_WINDOW_SAMPLES);
+        _lapNpRing = _newArray(NP_WINDOW_SAMPLES);
         wbal = _cfg.wprime;
     }
 
@@ -382,8 +389,23 @@ class Engine {
         }
     }
 
+    // Same 30 s rolling / 4th power mean as the whole-ride NP, restarted at every lap.
     hidden function _updateLap(p as Float) as Void {
         lapTime++;
+
+        _lapNpRing[_lapNpIdx] = p;
+        _lapNpIdx = (_lapNpIdx + 1) % NP_WINDOW_SAMPLES;
+
+        var sum = 0.0;
+        for (var k = 0; k < NP_WINDOW_SAMPLES; k++) {
+            var v = _lapNpRing[k];
+            if (v != null) { sum += v as Float; }
+        }
+        var avg30 = sum / NP_WINDOW_SAMPLES;
+        _lapNpAccum += Math.pow(avg30, 4.0).toFloat();
+        _lapNpCount++;
+        lapNp = Math.pow(_lapNpAccum / _lapNpCount, 0.25).toFloat();
+
         if (hasPower) {
             _lapPowerSum += p;
             _lapSamples++;
@@ -395,13 +417,19 @@ class Engine {
     function onLap() as Void {
         prevLapTime = lapTime;
         prevLapPower = lapPower;
+        prevLapNp = lapNp;
         prevLapDistanceKm = lapDistanceKm;
         lapTime = 0;
         lapPower = 0.0;
+        lapNp = 0.0;
         lapDistanceKm = 0.0;
         _lapStartKm = distanceKm;
         _lapPowerSum = 0.0;
         _lapSamples = 0;
+        _lapNpRing = _newArray(NP_WINDOW_SAMPLES);
+        _lapNpIdx = 0;
+        _lapNpAccum = 0.0;
+        _lapNpCount = 0;
         lapNumber++;
     }
 }
