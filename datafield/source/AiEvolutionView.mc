@@ -1,9 +1,9 @@
 using Toybox.Graphics;
 using Toybox.System;
-using Toybox.Time;
 using Toybox.WatchUi;
 
 // The data field. It owns the pages, the tap zones and the theme.
+// Activity.Info has no lap field: laps arrive through DataField.onTimerLap().
 class AiEvolutionView extends WatchUi.DataField {
 
     hidden var _cfg as Config;
@@ -13,7 +13,6 @@ class AiEvolutionView extends WatchUi.DataField {
     hidden var _w as Number = 282;
     hidden var _h as Number = 470;
     hidden var _statusH as Number = 30;
-    hidden var _lastLap as Number = 1;
 
     function initialize() {
         DataField.initialize();
@@ -26,6 +25,12 @@ class AiEvolutionView extends WatchUi.DataField {
         _cfg.load();
         _buildPages();
         WatchUi.requestUpdate();
+    }
+
+    // On-device settings can change while the field is on screen; re-read them here.
+    function onShow() as Void {
+        _cfg.load();
+        _buildPages();
     }
 
     hidden function _buildPages() as Void {
@@ -50,13 +55,12 @@ class AiEvolutionView extends WatchUi.DataField {
     // Called once per second with the current activity snapshot.
     function compute(info as Activity.Info) as Void {
         _engine.update(info);
-        if (info has :currentLap && info.currentLap != null) {
-            var lap = info.currentLap;
-            if (lap != _lastLap) {
-                _engine.onLap(lap);
-                _lastLap = lap;
-            }
-        }
+    }
+
+    // Called by the device after a lap has been written to the FIT file.
+    function onTimerLap() as Void {
+        _engine.onLap();
+        WatchUi.requestUpdate();
     }
 
     function onUpdate(dc as Graphics.Dc) as Void {
@@ -80,7 +84,7 @@ class AiEvolutionView extends WatchUi.DataField {
     }
 
     hidden function _drawStatus(dc as Graphics.Dc, fg as Number, light as Boolean) as Void {
-        var h = DeviceProfile.statusHeight(dc);
+        var h = _statusH;
 
         // left: page name
         dc.setColor(fg, Graphics.COLOR_TRANSPARENT);
@@ -91,7 +95,7 @@ class AiEvolutionView extends WatchUi.DataField {
         var clock = System.getClockTime();
         var label = Format.pad2(clock.hour) + ":" + Format.pad2(clock.min);
         var stats = System.getSystemStats();
-        label = label + "  " + stats.battery.toNumber().toString() + "%";
+        label = label + "  " + stats.battery.format("%.0f") + "%";
         if (_cfg.profileVersion > 0) {
             label = label + "  v" + _cfg.profileVersion.toString();
         }
@@ -103,11 +107,8 @@ class AiEvolutionView extends WatchUi.DataField {
     }
 
     // Tap zones: status bar = theme, big number = cycle metric,
-    // lower left/right = previous/next page.
-    function onTap(evt as WatchUi.ClickEvent) as Boolean {
-        var y = evt.getY();
-        var x = evt.getX();
-
+    // lower left/right = previous/next page. Returns true to consume the tap.
+    function handleTap(x as Number, y as Number) as Boolean {
         if (y <= _statusH) {
             _cfg.lightTheme = !_cfg.lightTheme;
         } else if (y < _h * 0.55) {
