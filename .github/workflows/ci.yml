@@ -63,6 +63,7 @@ jobs:
           path: ~/.Garmin/ConnectIQ/Devices
           key: ciq-devices-329ebb68
 
+      # $GITHUB_PATH only affects later steps: the version check uses the absolute path.
       - name: install SDK ${{ env.SDK_VERSION }}
         run: |
           curl -fsSL -o "$RUNNER_TEMP/sdk.zip" \
@@ -70,7 +71,7 @@ jobs:
           mkdir -p "$SDK_DIR"
           unzip -q "$RUNNER_TEMP/sdk.zip" -d "$SDK_DIR"
           echo "$SDK_DIR/bin" >> "$GITHUB_PATH"
-          monkeyc -v
+          "$SDK_DIR/bin/monkeyc" -v
 
       - name: install device definitions
         run: bash scripts/fetch-devices.sh
