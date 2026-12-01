@@ -68,6 +68,24 @@ class AnalysisPage extends Page {
                         (values[k] as Float).format("%.0f"), Graphics.TEXT_JUSTIFY_RIGHT);
         }
 
+        // --- CP / W' estimate ---
+        // The 2 / 5 / 20 min points above produce these two numbers (Engine._updateProfile),
+        // so the result of the fit is readable, not just the points that feed it.
+        var fitY = bestY + 16 + 4 * 18 + 6;
+        var fitItems = [
+            ["CP", e.cpEff.format("%.0f") + " W"],
+            ["W'", Format.kilojoule(e.wprimeEff)]
+        ];
+        for (var f = 0; f < fitItems.size(); f++) {
+            var fy = fitY + f * 16;
+            dc.setColor(Palette.muted(light), Graphics.COLOR_TRANSPARENT);
+            dc.drawText(colX, fy, DeviceProfile.labelFont(dc), fitItems[f][0],
+                        Graphics.TEXT_JUSTIFY_LEFT);
+            dc.setColor(fg, Graphics.COLOR_TRANSPARENT);
+            dc.drawText(w - m, fy, DeviceProfile.labelFont(dc),
+                        fitItems[f][1], Graphics.TEXT_JUSTIFY_RIGHT);
+        }
+
         // --- totals ---
         var totY = top + body * 0.50;
         dc.setColor(light ? 0xD6D3D1 : 0x292524, Graphics.COLOR_TRANSPARENT);
