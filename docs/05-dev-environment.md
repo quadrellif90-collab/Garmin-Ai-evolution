@@ -199,3 +199,29 @@ Queste non sono supposizioni: ognuna è un errore che il compilatore 9.2.0 ha pr
 - **Memoria**: 128 KB sui device target. I buffer del motore (1800 + 600 campioni) sono i più pesanti:
   misurarli prima di aggiungerne.
 - **Meteo**: nessuna rete nel data field; serve il companion o il forecast del device.
+
+## 9. Note di release per un tag
+
+Il job `attach the .prg to the release` del workflow [`beta`](../.github/workflows/beta.yml) pubblica la
+Release a partire da un file scritto a mano, non dal changelog generato da GitHub:
+
+```
+docs/releases/<tag>.md        # es. docs/releases/v0.1.0.md
+```
+
+1. Scrivi le note in `docs/releases/<tag>.md`, con lo stesso nome del tag che stai per pushare.
+2. Committa il file **prima** di pushare il tag: il job fa checkout dell'albero taggato, quindi un file
+   committato dopo il tag non esiste in quella run.
+3. Pusha il tag: il workflow compila tutti i device, allega i `.prg` e crea la Release con `--notes-file`.
+
+Se il file manca o è vuoto (0 byte) il job **fallisce** prima di chiamare `gh`, con un'annotazione che dice
+quale file scrivere e committare. Non viene creata nessuna Release: niente più Release con il solo
+*Full Changelog* per una dimenticanza. Anche il rerun su un tag già pubblicato passa `--notes-file`, quindi il
+file è l'unica fonte delle note e `--generate-notes` non viene più usato: se modifichi le note dalla pagina
+GitHub, il rerun del tag le riporta al contenuto del file.
+
+Con un dispatch manuale (`Run workflow`) lo step è saltato: compila e produce l'artefatto, senza Release.
+
+`v0.1.0` è l'esempio nel repo: [`docs/releases/v0.1.0.md`](releases/v0.1.0.md) è il corpo pubblicato su
+quella Release. Per il prossimo tag crea `docs/releases/v0.1.1.md` (o il nome del tag) e committalo prima del
+push.
