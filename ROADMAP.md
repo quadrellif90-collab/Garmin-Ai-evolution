@@ -30,7 +30,7 @@ saltano: un passo senza verifica non è finito, solo scritto.
 4. **Verifica locale** – simulatore con debugger per il layout, `python3 -m unittest` per il
    modello, build per il device di riferimento (`edge1030plus`).
 5. **PR** – template compilato con "come provarlo" (device + passi); CI verde (modello, XML,
-   12 device, typecheck strict); una review.
+   11 device, typecheck strict); una review.
 6. **Merge** – squash su `main`, branch cancellata, issue chiusa con il link al commit.
 7. **Demo** – 15 minuti: screenshot del simulatore nei tre formati (282×470, 246×322,
    480×800) e, se lo step tocca i numeri, il confronto con la fonte (GoldenCheetah,
@@ -119,7 +119,7 @@ formati.
 | S2.3 | **Workout**: target grande, push/ease, tempo in target, step successivo, alert 5/10/15 s | pagina comparsa solo con workout strutturato attivo |
 | S2.4 | **Bike**: Di2/AXS/eTap, marcia, cross-chain, bilanciamento L/R, batterie; radar margin; formato rapporti | 3 formati rapporti, nessuna sovrapposizione con radar Varia |
 | S2.5 | Valori mancanti della parità: calorie, max, %FTP, zone come valore, tempo in movimento, batteria, odometro; empty state e degrado | 40+ valori elencati in `docs/06` §2 disponibili |
-| S2.6 | Edge 1060 nel manifest (quando le definizioni device lo contengono) + screenshot Store | build dei 12 device verde, nessun testo troncato |
+| S2.6 | Edge 1060 nel manifest (quando le definizioni device lo contengono) + screenshot Store | build degli 11 device verde, nessun testo troncato |
 | S2.7 | Alert workout con beep 5/10/15 s (`Attention.playTone`, guardia `has :playTone`) | banner + beep solo con target attivo; nessun beep senza target ✓ |
 
 **Gate M2**: matrice di parità **funzionale** verificata su 1030 Plus, 1040, 1050, 840; le

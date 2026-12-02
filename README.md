@@ -6,7 +6,7 @@
   <a href="https://github.com/quadrellif90-collab/Garmin-Ai-evolution/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/quadrellif90-collab/Garmin-Ai-evolution/actions/workflows/ci.yml/badge.svg"></a>
   <a href="https://github.com/quadrellif90-collab/Garmin-Ai-evolution/actions/workflows/beta.yml"><img alt="beta" src="https://github.com/quadrellif90-collab/Garmin-Ai-evolution/actions/workflows/beta.yml/badge.svg"></a>
   <a href="https://github.com/quadrellif90-collab/Garmin-Ai-evolution/releases/latest"><img alt="Ultima release" src="https://img.shields.io/github/v/release/quadrellif90-collab/Garmin-Ai-evolution?style=flat-square&label=release&color=E8B84B"></a>
-  <img alt="Device" src="https://img.shields.io/badge/device-12%20Edge-E8B84B?style=flat-square">
+  <img alt="Device" src="https://img.shields.io/badge/device-11%20Edge-E8B84B?style=flat-square">
   <img alt="Dati" src="https://img.shields.io/badge/data-on--device%20%C2%B7%20offline-E8B84B?style=flat-square">
   <a href="LICENSE"><img alt="Licenza: source-available" src="https://img.shields.io/badge/license-source--available-6B737B?style=flat-square"></a>
 </p>
@@ -60,7 +60,6 @@ senza login: prendi il file del tuo modello, copialo in `GARMIN/APPS/` e riavvia
 | Garmin Edge | File | Note |
 |---|---|---|
 | **Edge 1030 Plus** | [`edge1030plus.prg`](https://github.com/quadrellif90-collab/Garmin-Ai-evolution/releases/latest/download/edge1030plus.prg) | Device di riferimento: build CI + typecheck **strict**. |
-| **Edge 1060** | [`edge1060.prg`](https://github.com/quadrellif90-collab/Garmin-Ai-evolution/releases/latest/download/edge1060.prg) | Compilato e verificato in CI. |
 | **Edge 1050** | [`edge1050.prg`](https://github.com/quadrellif90-collab/Garmin-Ai-evolution/releases/latest/download/edge1050.prg) | Compilato e verificato in CI. |
 | **Edge 1040 / 1040 Solar** | [`edge1040.prg`](https://github.com/quadrellif90-collab/Garmin-Ai-evolution/releases/latest/download/edge1040.prg) | Compilato e verificato in CI. |
 | **Edge 840** | [`edge840.prg`](https://github.com/quadrellif90-collab/Garmin-Ai-evolution/releases/latest/download/edge840.prg) | Compilato e verificato in CI. |
@@ -78,12 +77,12 @@ device, senza messaggi di errore. Il nome del file nella Release è esattamente 
 > **Firma effimera.** Il `.prg` è firmato con una chiave generata al volo nel job di build: basta per
 > l'installazione via USB, non serve e non consente di pubblicare sul Connect IQ Store.
 >
-> **Prima di un tag** il workflow [`beta`](.github/workflows/beta.yml) compila tutti e 12 i device e
+> **Prima di un tag** il workflow [`beta`](.github/workflows/beta.yml) compila tutti gli 11 i device e
 > lascia i file nell'artefatto `aievolution-dev-<sha>` (nome del tag per una run su tag). Se la Release
 > non c'è ancora, scarica da **Actions → beta → artefatto**.
 >
 > **Senza un tag, subito**: ogni push su `main` fa girare [`ci`](.github/workflows/ci.yml), che compila
-> i 12 Edge e allega i `.prg` all'artefatto `prg` della run: **Actions → ci → artefatto** (serve
+> gli 11 Edge e allega i `.prg` all'artefatto `prg` della run: **Actions → ci → artefatto** (serve
 > l'accesso GitHub, come per le Release).
 
 ## Verifica del download
@@ -152,7 +151,7 @@ coach, `auto` = stimato a bordo, `def` = default finché la stima non è possibi
 | Valori | 50, una sola tabella per numero, tile, FIT e impostazioni | `core/Values.mc` |
 | Impostazioni | 28 voci, tile come lista di 50 valori, 5 lingue | `resources/settings/settings.xml` |
 | Lingue | eng, ita, deu, fra, spa (`name()` da `Rez.Strings`) | `resources-*/strings/` |
-| Device | 12 Edge | `manifest.xml` = `scripts/build.sh` |
+| Device | 11 Edge (Edge 1060 appena le definizioni device lo contengono) | `manifest.xml` = `scripts/build.sh` |
 | Test | 6 suite: modello, parità, FIT, store | `coach/tests/` |
 
 ## Stato
@@ -208,7 +207,7 @@ openssl pkcs8 -topk8 -inform PEM -outform DER -in developer_key.pem -out develop
 monkeyc -d edge1030plus -f datafield/monkey.jungle \
         -o out/aievolution.prg -y developer_key.der
 
-# 4. build per tutti i device del manifest (12 Edge)
+# 4. build per tutti i device del manifest (11 Edge)
 CONNECTIQ_SDK_DIR=~/connectiq-sdk bash scripts/build.sh
 
 # 5. simulatore
@@ -230,11 +229,11 @@ release**, con note scritte a mano e `.prg` allegati. Il flusso è sempre lo ste
 1. **Note**: scrivi `docs/releases/<tag>.md` (es. `docs/releases/v0.1.2.md`) con cosa cambia e cosa
    deve fare chi scarica.
 2. **Commit + push**: committa codice, test e note su `main`. La CI ([`ci.yml`](.github/workflows/ci.yml))
-   deve essere verde: test del modello, XML delle risorse, build di tutti i 12 device.
+   deve essere verde: test del modello, XML delle risorse, build di tutti gli 11 device.
 3. **Tag**: pusha `v<major>.<minor>.<patch>`. Il workflow [`beta`](.github/workflows/beta.yml) fa
    checkout dell'albero taggato, ricompila i device, scrive `SHA256SUMS` e allega i `.prg` e il file
    alla Release con `--notes-file docs/releases/<tag>.md`.
-4. **Verifica**: Release pubblicata con 12 `.prg` + `SHA256SUMS` e note uguali al file; link del
+4. **Verifica**: Release pubblicata con 11 `.prg` + `SHA256SUMS` e note uguali al file; link del
    README che puntano a `releases/latest`.
 5. **Link**: aggiorna l'indice in [CHANGELOG.md](CHANGELOG.md) e i link interni toccati dalla modifica.
 

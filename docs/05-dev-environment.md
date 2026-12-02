@@ -103,7 +103,7 @@ SDK sul computer.
 
 ### 6.1 Prendere un `.prg` già compilato da GitHub
 
-Il workflow [`beta`](../.github/workflows/beta.yml) compila tutti e 12 gli Edge del manifest e
+Il workflow [`beta`](../.github/workflows/beta.yml) compila tutti gli 11 Edge del manifest e
 pubblica i binari. Non serve autenticarsi per compilarli, ma per scaricare l'artefatto sì
 (GitHub richiede il login anche sui repository pubblici).
 

@@ -33,7 +33,9 @@ Fonti del riferimento, per non attribuirgli funzioni che non ha:
 | Workout | target grande, push/ease, tempo in target, step successivo | reale con target manuale: un data field non legge il workout del device | S2.3 ✓ |
 | Bike | Di2/AXS/eTap, marcia, cross-chain, bilanciamento L/R, batterie | reale (indici e denti da Activity.Info); L/R e batteria deragliatore non esposti → `--` | S2.4 ✓ |
 
-Manifest: 12 device, **Edge 1060 compreso** (`.github/workflows`, README e `scripts/build.sh`).
+Manifest: 11 device verificati; **Edge 1060** entra quando le definizioni device dell'SDK lo
+contengono (l'API Garmin lo elenca, il set installato in CI no): `manifest.xml` e
+`scripts/build.sh` devono restare identici, e la build lo controlla.
 Non aggiunti perché la piattaforma non li espone a un data field, e mostrati come `--`:
 raffiche, batteria del deragliatore, bilanciamento L/R, temperatura CORE.
 

@@ -149,7 +149,7 @@ rapporto, batteria device, odometro, ora.
 | Edge 840 | 246×322 | 128 KB | niente %FTP sopra il numero |
 | Edge 540 / 550 | 246×322 / 420×600 | 128 KB | layout compatto |
 | Edge 850 | 420×600 | 128 KB | layout medio |
-| Edge 1060 | 480×800 | 128 KB | layout grande |
+| Edge 1060 | 480×800 | 128 KB | layout grande (quando le definizioni device lo contengono) |
 | Edge Explore 2 | 282×470 | 128 KB | senza pagina Workout |
 
 Fuori scope v1: Forerunner e fenix (M7), Edge 130/520/530/830 se memoria/touch lo consentono.
