@@ -235,7 +235,7 @@ Regole:
 - [ADR 0002 – offline-first, profilo versionato](docs/adr/0002-offline-first-profile.md)
 - [Roadmap e gate di uscita](ROADMAP.md)
 - [Indice delle release](CHANGELOG.md)
-- [Note della v0.1.2](docs/releases/v0.1.2.md) · [v0.1.1](docs/releases/v0.1.1.md) · [v0.1.0](docs/releases/v0.1.0.md)
+- [Note della v0.1.3](docs/releases/v0.1.3.md) · [v0.1.2](docs/releases/v0.1.2.md) · [v0.1.1](docs/releases/v0.1.1.md) · [v0.1.0](docs/releases/v0.1.0.md)
 
 ## Dati e privacy
 
