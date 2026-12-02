@@ -231,11 +231,14 @@ chmod +x .githooks/pre-push
 ```
 
 L'hook guarda solo i tag del push (`refs/tags/*`, salta le cancellazioni) e ferma il push quando lo script
-esce con errore.
+esce con errore. Anche il job `beta` passa i tag nuovi allo script: per un tag mai pubblicato il file deve
+stare nell'albero del tag, e `--from-ref` non viene usato.
 
 Se il file manca o è vuoto (0 byte) lo script esce con errore e il job **fallisce** prima di chiamare `gh`,
 con un'annotazione che dice quale file scrivere e committare. Non viene creata nessuna Release: niente più
-Release con il solo *Full Changelog* per una dimenticanza. Anche il rerun su un tag già pubblicato passa `--notes-file`, quindi il
+Release con il solo *Full Changelog* per una dimenticanza. Un rerun è l'eccezione: se la Release è già
+pubblicata e l'albero del tag non ha il file (come `v0.1.0`, taggato prima della regola), le note vengono
+prese da `main` e riscritte nel file; il tag nuovo no, resta stretto. Anche il rerun su un tag già pubblicato passa `--notes-file`, quindi il
 file è l'unica fonte delle note e `--generate-notes` non viene più usato: se modifichi le note dalla pagina
 GitHub, il rerun del tag le riporta al contenuto del file.
 
