@@ -81,6 +81,10 @@ device, senza messaggi di errore. Il nome del file nella Release è esattamente 
 > **Prima di un tag** il workflow [`beta`](.github/workflows/beta.yml) compila tutti e 12 i device e
 > lascia i file nell'artefatto `aievolution-dev-<sha>` (nome del tag per una run su tag). Se la Release
 > non c'è ancora, scarica da **Actions → beta → artefatto**.
+>
+> **Senza un tag, subito**: ogni push su `main` fa girare [`ci`](.github/workflows/ci.yml), che compila
+> i 12 Edge e allega i `.prg` all'artefatto `prg` della run: **Actions → ci → artefatto** (serve
+> l'accesso GitHub, come per le Release).
 
 ## Verifica del download
 
