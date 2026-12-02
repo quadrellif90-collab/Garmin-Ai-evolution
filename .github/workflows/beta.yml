@@ -87,27 +87,12 @@ jobs:
           # fails here, so a release never ships with only GitHub's generated
           # changelog.
           notes_file="docs/releases/${GITHUB_REF_NAME}.md"
-          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-            exists=1
-          else
-            exists=0
-          fi
-
-          check_args=()
-          if [[ "$exists" == 1 ]]; then
-            # Rerun of an already published Release: a tag created before the notes
-            # convention (v0.1.0) has no notes file in its own tree, so they come from
-            # the default branch instead. A tag pushed for the first time is still
-            # checked against its own tree only.
-            git fetch --depth 1 origin main >/dev/null 2>&1 || true
-            check_args=(--from-ref origin/main)
-          fi
-          if ! bash scripts/check-release-notes.sh "$GITHUB_REF_NAME" "${check_args[@]}"; then
+          if ! bash scripts/check-release-notes.sh "$GITHUB_REF_NAME"; then
             echo "::error::release notes check failed for $GITHUB_REF_NAME: write and commit $notes_file before pushing the tag"
             exit 1
           fi
 
-          if [[ "$exists" == 1 ]]; then
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
             gh release upload "$GITHUB_REF_NAME" out/*.prg --clobber
             gh release edit "$GITHUB_REF_NAME" --notes-file "$notes_file"
           else
