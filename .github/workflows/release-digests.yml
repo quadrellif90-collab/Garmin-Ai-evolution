@@ -20,7 +20,17 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          for tag in $(gh release list --limit 100 --json tagName --jq '.[].tagName'); do
+          # No checkout in this job: every gh call names the repository with
+          # -R, otherwise gh looks for a git remote and fails with "not a git
+          # repository" (a `for` over an empty list would still exit 0).
+          tags=$(gh release list -R "$GITHUB_REPOSITORY" --limit 100 \
+            --json tagName --jq '.[].tagName')
+          if [[ -z "$tags" ]]; then
+            echo "::error::no releases found in $GITHUB_REPOSITORY"
+            exit 1
+          fi
+
+          for tag in $tags; do
             gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" \
               --jq '.assets[] | select(.name | endswith(".prg")) | "\(.digest | sub("sha256:"; ""))  \(.name)"' \
               | sort -k2 > SHA256SUMS
@@ -29,5 +39,12 @@ jobs:
               exit 1
             fi
             gh release upload "$tag" SHA256SUMS --clobber
-            echo "attached SHA256SUMS to $tag"
+
+            attached=$(gh release view "$tag" -R "$GITHUB_REPOSITORY" \
+              --json assets --jq '[.assets[] | select(.name == "SHA256SUMS")] | length')
+            if [[ "$attached" != "1" ]]; then
+              echo "::error::SHA256SUMS is not attached to $tag"
+              exit 1
+            fi
+            echo "attached SHA256SUMS to $tag ($(wc -l < SHA256SUMS) digests)"
           done
