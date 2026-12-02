@@ -163,6 +163,15 @@ class Engine {
     // set when a workout step ends, consumed by the page (one beep per step)
     var wBeep as Boolean = false;
 
+    // workout: a data field cannot read the device workout, so the interval is manual
+    var wTarget as Float = 0.0;
+    var wStepSec as Number = 300;
+    var wStepLeft as Number = 0;
+    var wStepCount as Number = 0;
+    var wInTargetSec as Number = 0;
+    var wInTarget as Boolean = false;
+    var wFlash as Number = 0;
+
     var best5 as Float = 0.0;
     var best120 as Float = 0.0;
     var best300 as Float = 0.0;
