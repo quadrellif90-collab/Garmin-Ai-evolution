@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Block a tag push without the hand-written release notes.
+#
+#   git config core.hooksPath .githooks   # once per clone
+#   chmod +x .githooks/pre-push          # files added via the API are 644
+#
+# git feeds <local ref> <local sha> <remote ref> <remote sha> per pushed ref. Only
+# tags are checked, and deletions are skipped: everything else lives in
+# scripts/check-release-notes.sh, so the beta job and this hook share one rule.
+set -euo pipefail
+
+root="$(git rev-parse --show-toplevel)"
+
+while read -r local_ref local_sha remote_ref remote_sha; do
+    if [[ "$remote_ref" != refs/tags/* ]]; then
+        continue
+    fi
+    if [[ "$local_sha" =~ ^0+$ ]]; then
+        continue
+    fi
+    tag="${remote_ref#refs/tags/}"
+    if ! bash "$root/scripts/check-release-notes.sh" "$tag"; then
+        echo "push blocked: write and commit docs/releases/$tag.md, then push $tag again" >&2
+        exit 1
+    fi
+done
