@@ -10,7 +10,7 @@ set -euo pipefail
 SDK_DIR="${CONNECTIQ_SDK_DIR:-$HOME/connectiq-sdk}"
 KEY="${CIQ_DEVELOPER_KEY:-developer_key.der}"
 OUT_DIR="${OUT_DIR:-out}"
-DEVICES="${DEVICES:-edge1030 edge1030plus edge1040 edge1050 edge840 edge830 edge540 edge550 edge850 edge530 edgeexplore2}"
+DEVICES="${DEVICES:-edge1030 edge1030plus edge1040 edge1050 edge1060 edge840 edge830 edge540 edge550 edge850 edge530 edgeexplore2}"
 TYPECHECK="${TYPECHECK:-1}"
 
 if [[ ! -f "$KEY" ]]; then

@@ -6,7 +6,7 @@ import Toybox.Graphics;
 class EffortPage extends Page {
 
     function name() as String {
-        return "Effort";
+        return title(Rez.Strings.PageEffort);
     }
 
     function draw(dc as Graphics.Dc, e as Engine, cfg as Config,
@@ -14,8 +14,8 @@ class EffortPage extends Page {
         var w = dc.getWidth();
         var h = dc.getHeight();
         var m = DeviceProfile.margin(dc);
-        var status = DeviceProfile.statusHeight(dc);
-        var body = h - status;
+        var status = DeviceProfile.contentTop(dc, cfg.layout);
+        var body = DeviceProfile.contentH(dc, cfg.layout);
 
         // --- W' balance headline ---
         var wbalKj = e.wbal / 1000.0;
@@ -30,21 +30,22 @@ class EffortPage extends Page {
         // W' bar
         var barY = status + dc.getFontHeight(DeviceProfile.valueFont(dc)) + 8;
         var barW = w - 2 * m;
-        dc.setColor(light ? 0xD6D3D1 : 0x292524, Graphics.COLOR_TRANSPARENT);
-        dc.fillRectangle(m, barY, barW, 8);
+        var wbalBarH = DeviceProfile.isCompact(dc) ? 6 : 8;
+        dc.setColor(Palette.line(light), Graphics.COLOR_TRANSPARENT);
+        dc.fillRectangle(m, barY, barW, wbalBarH);
         dc.setColor(e.wbalPct < 20.0 ? Palette.bad(light) : Palette.good(light),
                     Graphics.COLOR_TRANSPARENT);
         var filled = (barW * e.wbalPct / 100.0).toNumber();
         if (filled > barW) { filled = barW; }
-        if (filled > 0) { dc.fillRectangle(m, barY, filled, 8); }
+        if (filled > 0) { dc.fillRectangle(m, barY, filled, wbalBarH); }
 
         // --- power tape ---
-        var tapeTop = status + body * 0.20;
-        var tapeH = body * 0.20;
+        var tapeTop = status + (body * 20) / 100;
+        var tapeH = (body * 18) / 100;
         var cols = w - 2 * m;
         var baseline = tapeTop + tapeH;
 
-        dc.setColor(light ? 0xD6D3D1 : 0x292524, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(Palette.line(light), Graphics.COLOR_TRANSPARENT);
         dc.fillRectangle(m, tapeTop, cols, tapeH);
 
         for (var i = 0; i < cols; i++) {
@@ -77,7 +78,7 @@ class EffortPage extends Page {
 
         // --- climb card ---
         var cardY = infoY + 26;
-        dc.setColor(light ? 0xE7E5E4 : 0x1C1917, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(Palette.tile(light), Graphics.COLOR_TRANSPARENT);
         dc.fillRectangle(m, cardY, w - 2 * m, h - m - cardY);
 
         dc.setColor(Palette.muted(light), Graphics.COLOR_TRANSPARENT);
@@ -95,6 +96,34 @@ class EffortPage extends Page {
                         DeviceProfile.labelFont(dc),
                         "VAM " + e.vam.format("%.0f") + " m/h",
                         Graphics.TEXT_JUSTIFY_LEFT);
+
+            // climb profile: the altitude samples the engine took during this climb,
+            // drawn as they are (docs/03-science.md §10). No sample, no point.
+            var profTop = cardY + 22 + dc.getFontHeight(DeviceProfile.valueFont(dc))
+                          + dc.getFontHeight(DeviceProfile.labelFont(dc)) + 6;
+            var profH = h - m - 4 - profTop;
+            if (profH >= 12 && e.climbProfileN > 1) {
+                var span = e.climbProfileMax - e.climbProfileMin;
+                var prevX = -1;
+                var prevY = 0;
+                var stepX = ((w - 2 * m - 12) * 1.0) / (PROFILE_POINTS - 1);
+                dc.setColor(Palette.muted(light), Graphics.COLOR_TRANSPARENT);
+                for (var k = 0; k < e.climbProfileN; k++) {
+                    var idx = e.climbProfileIdx - e.climbProfileN + k;
+                    while (idx < 0) { idx += PROFILE_POINTS; }
+                    var alt = e.climbProfile[idx] as Float;
+                    var px = m + 6 + (stepX * k).toNumber();
+                    var py = profTop + profH;
+                    if (span > 1.0) {
+                        py = profTop + profH - (((alt - e.climbProfileMin) / span) * profH).toNumber();
+                    }
+                    if (py < profTop) { py = profTop; }
+                    if (py > profTop + profH) { py = profTop + profH; }
+                    if (prevX >= 0) { dc.drawLine(prevX, prevY, px, py); }
+                    prevX = px;
+                    prevY = py;
+                }
+            }
         } else {
             dc.setColor(Palette.muted(light), Graphics.COLOR_TRANSPARENT);
             dc.drawText(m + 6, cardY + 22, DeviceProfile.labelFont(dc),

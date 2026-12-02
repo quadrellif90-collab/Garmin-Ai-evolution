@@ -18,9 +18,18 @@ class Config {
     var profileVersion as Number = 0;
     var profileDate as String = "-";
 
-    // display
+    // heart rate ceiling: the platform gives a data field no API for the max HR
+    var hrMax as Number = 190;
+
+    // display: "auto" (sunrise/sunset), "dark" or "light"
     var theme as String = "auto";
     var lightTheme as Boolean = false;
+    // 0 = cockpit: the values stay on top and the page turns below (our own layout),
+    // 1 = full page: the page takes the whole screen, as EdgePro does
+    var layout as Number = 0;
+    var tempUnit as Number = 0;      // 0 = C, 1 = F
+    var windUnit as Number = 0;      // 0 = km/h, 1 = mph, 2 = m/s
+    var gearFormat as Number = 0;    // 0 = teeth 50:14, 1 = gear number, 2 = cog 4/12
 
     // pages
     var pageEnabled as Dictionary = {};
@@ -30,6 +39,10 @@ class Config {
     var carbTargetGh as Number = 90;
     var eatReminderKj as Number = 300;
     var bottleMl as Number = 750;
+
+    // workout: a data field cannot read the device workout, so the interval is manual
+    var wTarget as Float = 0.0;
+    var wStepSec as Number = 300;
 
     function initialize() {
         load();
@@ -50,37 +63,48 @@ class Config {
         wprime = _getFloat("wprime", 0.0);
         profileVersion = _getInt("profileVersion", 0);
         profileDate = _getString("profileDate", "-");
+        hrMax = _getInt("hrMax", 190);
 
-        // A list setting stores a number, so 0=auto 1=dark 2=light 3=daylight.
+        // A list setting stores a number: 0 = auto (sun), 1 = dark, 2 = light.
         var themeId = _getInt("theme", 0);
         theme = _themeName(themeId);
-        if (themeId == 2 || themeId == 3) {
-            lightTheme = true;
-        } else if (themeId == 1) {
-            lightTheme = false;
-        }
+        lightTheme = (themeId == 2);
+
+        tempUnit = _getInt("tempUnit", 0);
+        windUnit = _getInt("windUnit", 0);
+        gearFormat = _getInt("gearFormat", 0);
+        layout = _getInt("layout", 0);
 
         pageEnabled = {
             :ride     => _getBool("pageRide", true),
             :effort   => _getBool("pageEffort", true),
-            :weather  => _getBool("pageWeather", false),
+            :weather  => _getBool("pageWeather", true),
             :lap      => _getBool("pageLap", true),
             :analysis => _getBool("pageAnalysis", true),
-            :body     => _getBool("pageBody", false),
+            :body     => _getBool("pageBody", true),
             :workout  => _getBool("pageWorkout", true),
             :bike     => _getBool("pageBike", true)
         };
 
-        tiles = [
-            _getString("tile1", "time"),
-            _getString("tile2", "distance"),
-            _getString("tile3", "kj"),
-            _getString("tile4", "cadence")
+        // The tiles are list settings with an id: the id is the index in VALUE_KEYS,
+        // so phone and device use the same 50+ values in the same order.
+        var ids = [
+            _getInt("tile1", 0),
+            _getInt("tile2", 2),
+            _getInt("tile3", 13),
+            _getInt("tile4", 28)
         ];
+        tiles = [];
+        for (var i = 0; i < ids.size(); i++) {
+            tiles.add(Values.keyOf(ids[i] as Number));
+        }
 
         carbTargetGh = _getInt("carbTargetGh", 90);
         eatReminderKj = _getInt("eatReminderKj", 300);
         bottleMl = _getInt("bottleMl", 750);
+
+        wTarget = _getFloat("wTarget", 0.0);
+        wStepSec = _getInt("wStepSec", 300);
     }
 
     // Zone from percentage of CP: Z1 <55%, Z2 55-75, Z3 76-90, Z4 91-105,
@@ -101,7 +125,6 @@ class Config {
     hidden function _themeName(id as Number) as String {
         if (id == 1) { return "dark"; }
         if (id == 2) { return "light"; }
-        if (id == 3) { return "sun"; }
         return "auto";
     }
 

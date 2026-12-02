@@ -44,4 +44,35 @@ class Palette {
     static function bad(light as Boolean) as Number {
         return light ? 0xB91C1C : 0xF87171;
     }
+
+    // Surface of a tile or of a card: one step off the page background, both themes.
+    // Pages used to carry these hex values themselves (docs/06-ui-ux-audit.md, D7).
+    static function tile(light as Boolean) as Number {
+        return light ? 0xE7E5E4 : 0x1C1917;
+    }
+
+    // Hairline between rows, around cards and for the page rail.
+    static function line(light as Boolean) as Number {
+        return light ? 0xD6D3D1 : 0x292524;
+    }
+
+    // Page background mixed toward the zone colour: the effort is visible before the
+    // number is read, and the contrast of the text is kept (14% dark, 8% light,
+    // docs/06-ui-ux-audit.md §4 M4).
+    static function tint(base as Number, z as Number, light as Boolean) as Number {
+        return Palette._mix(base, Palette.zone(z), light ? 8 : 14);
+    }
+
+    static function _mix(a as Number, b as Number, pct as Number) as Number {
+        var ar = (a >> 16) & 0xFF;
+        var ag = (a >> 8) & 0xFF;
+        var ab = a & 0xFF;
+        var br = (b >> 16) & 0xFF;
+        var bg = (b >> 8) & 0xFF;
+        var bb = b & 0xFF;
+        var r = (ar * (100 - pct) + br * pct) / 100;
+        var g = (ag * (100 - pct) + bg * pct) / 100;
+        var bl = (ab * (100 - pct) + bb * pct) / 100;
+        return (r << 16) | (g << 8) | bl;
+    }
 }

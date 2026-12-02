@@ -5,7 +5,7 @@ import Toybox.Graphics;
 class LapPage extends Page {
 
     function name() as String {
-        return "Lap";
+        return title(Rez.Strings.PageLap);
     }
 
     function draw(dc as Graphics.Dc, e as Engine, cfg as Config,
@@ -13,8 +13,8 @@ class LapPage extends Page {
         var w = dc.getWidth();
         var h = dc.getHeight();
         var m = DeviceProfile.margin(dc);
-        var status = DeviceProfile.statusHeight(dc);
-        var body = h - status;
+        var status = DeviceProfile.contentTop(dc, cfg.layout);
+        var body = DeviceProfile.contentH(dc, cfg.layout);
 
         dc.setColor(Palette.muted(light), Graphics.COLOR_TRANSPARENT);
         dc.drawText(m, status + 4, DeviceProfile.labelFont(dc),
@@ -36,8 +36,13 @@ class LapPage extends Page {
                         _powerCell(dc, e.prevLapPower, e.prevLapNp, cellPx, font),
                         e.prevLapDistanceKm.format("%.2f") + " km"];
 
-        var top = status + body * 0.16;
-        var rowH = body * 0.18;
+        // The rows share the space that is left above the total line, capped so the
+        // layout does not stretch on a tall screen (D6).
+        var top = status + (body * 16) / 100;
+        var rowH = (h - m - 34 - top) / rows.size();
+        var cap = (body * 24) / 100;
+        if (rowH > cap) { rowH = cap; }
+        if (rowH < 1) { rowH = 1; }
 
         for (var i = 0; i < rows.size(); i++) {
             var y = top + i * rowH;
@@ -52,7 +57,7 @@ class LapPage extends Page {
             dc.drawText(w - m, y + 12, font, previous[i],
                         Graphics.TEXT_JUSTIFY_RIGHT);
 
-            dc.setColor(light ? 0xD6D3D1 : 0x292524, Graphics.COLOR_TRANSPARENT);
+            dc.setColor(Palette.line(light), Graphics.COLOR_TRANSPARENT);
             dc.drawLine(m, y + rowH - 6, w - m, y + rowH - 6);
         }
 

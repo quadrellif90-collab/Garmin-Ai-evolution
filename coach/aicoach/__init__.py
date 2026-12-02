@@ -4,6 +4,7 @@ Reads ride power streams, fits the athlete model and produces a versioned profil
 data field consumes as settings. See docs/02-architecture.md and docs/03-science.md.
 """
 
+from .fit import power_stream, read_fit, ride_streams  # noqa: F401
 from .model import (  # noqa: F401
     AthleteProfile,
     CriticalPower,
@@ -27,6 +28,7 @@ from .model import (  # noqa: F401
     wprime_balance_integral,
     wprime_balance_ode,
 )
+from .store import history, latest_profile, rollback_if_worse, save_profile  # noqa: F401
 
 __all__ = [
     "AthleteProfile",
@@ -50,4 +52,11 @@ __all__ = [
     "training_stress_score",
     "wprime_balance_integral",
     "wprime_balance_ode",
+    "read_fit",
+    "power_stream",
+    "ride_streams",
+    "save_profile",
+    "latest_profile",
+    "history",
+    "rollback_if_worse",
 ]

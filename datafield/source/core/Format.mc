@@ -17,17 +17,6 @@ class Format {
         return (n < 10) ? ("0" + n.toString()) : n.toString();
     }
 
-    // 0 -> "--", so a missing sensor never looks like a real zero.
-    static function watts(value as Float, valid as Boolean) as String {
-        if (!valid) { return "--"; }
-        return value.format("%.0f") + " W";
-    }
-
-    static function bpm(value as Number, valid as Boolean) as String {
-        if (!valid) { return "--"; }
-        return value.toString();
-    }
-
     static function kilojoule(value as Float) as String {
         return value.format("%.0f") + " kJ";
     }

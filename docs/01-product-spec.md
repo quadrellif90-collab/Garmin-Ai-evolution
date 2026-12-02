@@ -1,9 +1,11 @@
 # Specifica di prodotto e matrice di parità
 
 Riferimento di parità: **EdgePro – Ride by Effort** (datacycling, Connect IQ Store id
-`cf275488-4461-441d-9627-bc7d78571a37`, v1.5.0). La nostra app deve arrivare a **parità 1:1**
-su tutte le funzioni elencate e poi superarla con il livello scientifico (M3) e
-l'auto-apprendimento (M4).
+`cf275488-4461-441d-9627-bc7d78571a37`, v1.5.0). La nostra app punta alla **parità funzionale**
+su tutte le funzioni elencate e poi a superarla con il livello scientifico (M3) e
+l'auto-apprendimento (M4). Dove la piattaforma non espone il dato (workout strutturato, CORE,
+bilanciamento L/R, batteria Di2, raffiche) la funzione mostra `--` e resta dichiarata in
+[docs/06 §8](06-ui-ux-audit.md#8-dove-edgepro-è-ancora-avanti): **non è parità 1:1**.
 
 ## 1. Modello d'uso
 
@@ -12,10 +14,42 @@ Tre gesti, nessun menu sul device durante la corsa:
 
 | Gesto | Effetto |
 | --- | --- |
-| Tap sul numero grande | cicla potenza / velocità / FC (insieme e ordine configurabili) |
-| Tap sulla metà inferiore sinistra/destra | pagina precedente / successiva |
-| Tap sulla barra di stato | tema scuro ↔ chiaro (o segue night mode / tramonto) |
+| Tap sul numero grande | cicla la metrica del numero grande (potenza / velocità / FC) |
+| Tap sulla metà inferiore sinistra/destra | pagina precedente / successiva (in cockpit gira la pagina sotto) |
+| Tap sulla barra di stato | tema scuro ↔ chiaro (o segue alba/tramonto) |
 | Pulsante Lap | nuova frazione; la pagina Lap confronta con la precedente |
+
+### 1.1 Barra di stato
+
+| Zona | Cosa mostra |
+| --- | --- |
+| Sinistra | nome della pagina; accanto, i badge di ciò che manca |
+| Centro | rail delle pagine: una tacca per pagina, quella corrente piena |
+| Destra | ora, batteria del device, versione del profilo (`v7`) |
+
+Badge: `P` potenza assente, `H` FC assente, `S` velocità/GPS assente, `II` timer in pausa
+(auto-pause o stop). Compaiono solo dopo i primi 5 s, così l'avvio non sembra un guasto.
+
+### 1.2 Zona come colore
+
+La pagina Ride tinge lo sfondo col colore della zona corrente (14% su tema scuro, 8% su tema
+chiaro) e mostra il chip `Z4`: l'intensità si legge di lato prima di leggere il numero, senza
+ridurre il contrasto del testo (≥ 4.5:1). Ogni tile ha il proprio mini-grafico, non uno
+condiviso: la tile che mostra la cadenza disegna la cadenza.
+
+### 1.3 Cockpit: i valori restano in alto
+
+Due layout, scelti nelle impostazioni (`Display → Layout`):
+
+| Layout | Cosa cambia |
+| --- | --- |
+| **Cockpit** (default) | Numero grande, due secondari e chip di zona restano fissi in alto; la pagina gira **sotto**, senza coprirli. |
+| **Pagina intera** | La pagina occupa tutto lo schermo, come EdgePro; il numero grande è nella pagina. |
+
+In cockpit il tap sul numero grande cicla la metrica, il tap in basso a sinistra/destra gira la
+pagina sotto, il tap sulla barra di stato cambia tema: il valore in alto non si perde mai,
+nemmeno su Analysis o Weather. La regione della pagina è `DeviceProfile.contentTop/contentH`,
+unica per tutte le pagine, così nessuna pagina può disegnare sopra i valori.
 
 ## 2. Pagine
 
@@ -29,12 +63,15 @@ Tre gesti, nessun menu sul device durante la corsa:
 ### 2.2 Effort
 - Nastro degli ultimi 10 minuti di potenza, colorato per zona.
 - **W′ balance**: joule residui sopra CP, con recupero esponenziale.
-- Card salita corrente: profilo altimetrico, pendenza, VAM, metri saliti.
+- Card salita corrente: pendenza, VAM, metri saliti e **profilo altimetrico** disegnato dai
+  campioni di quota (un punto ogni 5 s, nessun punto inventato, docs/03 §10).
 
-### 2.3 Weather *(non disponibile su Edge 1030)*
+### 2.3 Weather *(Toybox.Weather, sync dal telefono)*
 - Vento relativo alla direzione di marcia: coda (verde), testa (rosso), traverso (giallo).
-- Raffiche, probabilità di pioggia, prossime 6 ore.
-- Sorgente: Open-Meteo via companion, forecast del device, o entrambi; unità km/h, mph, m/s.
+- Raffiche, probabilità di pioggia, prossime 3 ore, temperatura e umidità.
+- Sorgente: `Toybox.Weather` (condizioni correnti + previsioni orarie). Un device o una
+  corsa senza sync mostrano `--`: il data field non ha rete.
+- Raffiche e batteria del deragliatore non sono esposte: `--`.
 
 ### 2.4 Lap
 - Tempo, potenza, velocità, distanza della frazione corrente confrontati con la precedente.
@@ -47,41 +84,46 @@ Tre gesti, nessun menu sul device durante la corsa:
 ### 2.6 Body
 - Carboidrati e grassi ossidati dalla potenza.
 - Quanto mangiare e bere per ora + reminder (ogni 200/300/400 kJ o 15/20/30 min), misura borraccia.
-- Temperatura corporea CORE e heat strain con sensore CORE accoppiato.
+- Temperatura corporea CORE e heat strain: `--` senza API del sensore (EdgePro li ha con CORE
+  accoppiato, [docs/06 §8](06-ui-ux-audit.md#8-dove-edgepro-è-ancora-avanti) E2).
 
 ### 2.7 Workout
-- Compare solo con un allenamento strutturato in corso.
+- Compare solo con un target impostato (target manuale: il workout strutturato del device non è
+  leggibile da un data field, [docs/06 §8](06-ui-ux-audit.md#8-dove-edgepro-è-ancora-avanti) E1).
 - Target in grande, push/ease, tempo in target, step successivo.
-- Anteprima del target successivo a 5/10/15 s dalla fine, popup o pagina intera, con beep.
+- Anteprima del target successivo a 5/10/15 s dalla fine, popup o pagina intera, con **beep**
+  (`Attention` con guardia `has :playTone`), una volta per step.
 
 ### 2.8 Bike
 - Compare con Di2, SRAM AXS o eTap accoppiato: marcia, drivetrain con avviso cross-chain,
   bilanciamento L/R (powermeter dual-side ANT+), batterie.
+- Indici, denti e rapporto sono reali da `Activity.Info`; bilanciamento L/R e batteria del
+  deragliatore mostrano `--` (non esposti a un data field, [docs/06 §8](06-ui-ux-audit.md#8-dove-edgepro-è-ancora-avanti) E3).
 - Formato rapporti: denti (50:14), numero marcia (22), pignone (4/12).
 
 ## 3. Valori disponibili (40+)
 
 Tempo, tempo in movimento, distanza, velocità, velocità media, velocità max, potenza, potenza
-3/10/30 s, potenza media, NP, potenza normalizzata della frazione, IF, TSS, kJ, kcal,
-dislivello, pendenza, VAM, altitudine, temperatura, FC, FC media, FC max, %FC max, zona FC,
-zona potenza, cadenza, cadenza media, bilanciamento L/R, W′ balance, W′ residuo %,
-carboidrati g/h, grassi g/h, liquidi mL/h, sodio mg/h, temperatura core, heat strain,
-wind speed, wind direction relativa, raffiche, pioggia %, batteria Di2/AXS, marcia,
-batteria device, ora, odometro.
+3/10/30 s, potenza media, NP, IF, TSS, kJ, kcal, dislivello, pendenza, VAM, altitudine,
+temperatura, FC, FC media, FC max, %FC max, zona FC, zona potenza, %CP, cadenza, cadenza media,
+W′ balance, W′ residuo %, CP, W′, durabilità, carboidrati g/h, grassi g/h, carboidrati totali,
+liquidi mL/h, sodio mg/h, vento, vento relativo, pioggia %, umidità, percepita, marcia,
+rapporto, batteria device, odometro, ora.
 
 ## 4. Impostazioni (parità)
 
 | Gruppo | Voci |
 | --- | --- |
 | Numero principale | valori inclusi, ordine, smoothing 3/10/30 s |
-| Pagine | on/off per pagina, valori delle tile |
-| Workout | anticipo alert off/5/10/15 s, popup o pagina, beep |
-| Body | reminder kJ/min, misura borraccia, carboidrati g/h target |
-| Zone | FTP da profilo device o manuale, W′, zone potenza |
-| Display | dark, light, segue device, segue luce solare, numero colorato nel tema chiaro |
+| Pagine | on/off per pagina, valori delle tile (lista di 50+) |
+| Workout | target, durata step, popup o pagina |
+| Body | reminder kJ, misura borraccia, carboidrati g/h target |
+| Zone | CP da profilo device o manuale, W′, FC max |
+| Unità | temperatura C/F, vento km/h / mph / m/s |
+| Display | dark, light, auto (alba/tramonto), numero colorato nel tema chiaro |
 | Rapporti | denti / numero / pignone |
 | Radar | margine laterale per non coprire i numeri con la barra Varia |
-| Meteo | sorgente, unità vento |
+| Meteo | sorgente `Toybox.Weather`, unità vento |
 
 ## 5. Cosa aggiungiamo noi
 
@@ -107,6 +149,7 @@ batteria device, ora, odometro.
 | Edge 840 | 246×322 | 128 KB | niente %FTP sopra il numero |
 | Edge 540 / 550 | 246×322 / 420×600 | 128 KB | layout compatto |
 | Edge 850 | 420×600 | 128 KB | layout medio |
+| Edge 1060 | 480×800 | 128 KB | layout grande |
 | Edge Explore 2 | 282×470 | 128 KB | senza pagina Workout |
 
 Fuori scope v1: Forerunner e fenix (M7), Edge 130/520/530/830 se memoria/touch lo consentono.

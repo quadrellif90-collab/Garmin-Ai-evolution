@@ -6,7 +6,7 @@ import Toybox.Graphics;
 class AnalysisPage extends Page {
 
     function name() as String {
-        return "Analysis";
+        return title(Rez.Strings.PageAnalysis);
     }
 
     function draw(dc as Graphics.Dc, e as Engine, cfg as Config,
@@ -14,8 +14,8 @@ class AnalysisPage extends Page {
         var w = dc.getWidth();
         var h = dc.getHeight();
         var m = DeviceProfile.margin(dc);
-        var status = DeviceProfile.statusHeight(dc);
-        var body = h - status;
+        var status = DeviceProfile.contentTop(dc, cfg.layout);
+        var body = DeviceProfile.contentH(dc, cfg.layout);
 
         // --- time in zones, left column ---
         var maxSeconds = 1;
@@ -89,8 +89,8 @@ class AnalysisPage extends Page {
         }
 
         // --- totals ---
-        var totY = top + body * 0.50;
-        dc.setColor(light ? 0xD6D3D1 : 0x292524, Graphics.COLOR_TRANSPARENT);
+        var totY = top + (body * 50) / 100;
+        dc.setColor(Palette.line(light), Graphics.COLOR_TRANSPARENT);
         dc.drawLine(m, totY - 8, w - m, totY - 8);
 
         var items = [
@@ -101,14 +101,19 @@ class AnalysisPage extends Page {
             ["DURABILITY", (e.durability * 100.0).format("%.0f") + "%"]
         ];
 
+        // Last resort on the compact screens: a line that would overlap the bottom
+        // edge is dropped instead of being drawn on top of the one above (D12).
+        var valueFont = DeviceProfile.valueFont(dc);
         var lineH = (h - m - totY) / items.size();
+        var fontH = dc.getFontHeight(valueFont);
         for (var i = 0; i < items.size(); i++) {
             var y = totY + i * lineH;
+            if (y + fontH > h - m) { continue; }
             dc.setColor(Palette.muted(light), Graphics.COLOR_TRANSPARENT);
             dc.drawText(m, y, DeviceProfile.labelFont(dc), items[i][0],
                         Graphics.TEXT_JUSTIFY_LEFT);
             dc.setColor(fg, Graphics.COLOR_TRANSPARENT);
-            dc.drawText(w - m, y, DeviceProfile.valueFont(dc), items[i][1],
+            dc.drawText(w - m, y, valueFont, items[i][1],
                         Graphics.TEXT_JUSTIFY_RIGHT);
         }
     }

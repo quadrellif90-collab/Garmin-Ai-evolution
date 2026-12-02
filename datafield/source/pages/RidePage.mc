@@ -2,138 +2,187 @@ import Toybox.Lang;
 import Toybox.Graphics;
 
 // Ride: one big number, two secondary values, four configurable tiles.
-// The whole screen is tinted by the current zone so the effort is visible before it is read.
+// The body is tinted by the current zone, so the effort is read before the number is,
+// and each tile has its own 30 s graph instead of one graph shared by all four
+// (docs/06-ui-ux-audit.md, D1/D2/D6/D8).
 class RidePage extends Page {
 
     function name() as String {
-        return "Ride";
+        return title(Rez.Strings.PageRide);
     }
 
     function draw(dc as Graphics.Dc, e as Engine, cfg as Config,
                   fg as Number, bg as Number, light as Boolean) as Void {
         var w = dc.getWidth();
-        var h = dc.getHeight();
-        var m = DeviceProfile.margin(dc);
-        var status = DeviceProfile.statusHeight(dc);
-        var body = h - status;
+        var top = DeviceProfile.contentTop(dc, cfg.layout);
+        var bigFont = DeviceProfile.bigFont(dc);
 
-        // zone bar on the left edge
-        dc.setColor(Palette.zone(e.zone), Graphics.COLOR_TRANSPARENT);
-        dc.fillRectangle(0, status, 6, body);
+        // zone tint over the page region only: the header keeps its own ink
+        dc.setColor(Palette.tint(bg, e.zone, light), Graphics.COLOR_TRANSPARENT);
+        dc.fillRectangle(0, top, w, dc.getHeight() - top);
 
-        // big number
         var metric = "power";
         if (cfg.primary >= 0 && cfg.primary < cfg.mainMetrics.size()) {
             metric = cfg.mainMetrics[cfg.primary] as String;
         }
 
-        var value = "--";
-        var unit = "";
-        if (metric.equals("power")) {
-            if (e.hasPower) { value = e.powerSmooth.format("%.0f"); }
-            unit = "W";
-        } else if (metric.equals("speed")) {
-            value = e.speedKmh.format("%.1f");
-            unit = "km/h";
-        } else {
-            if (e.hasHr) { value = e.hr.toString(); }
-            unit = "bpm";
+        // cockpit: the header above already shows the big number, the two secondary
+        // values and the zone, so the page is the four tiles and nothing is repeated.
+        if (cfg.layout == 0) {
+            _drawTiles(dc, e, cfg, fg, light);
+            return;
         }
 
-        var cx = w / 2 + 3;
-        var bigY = status + body * 0.06;
+        var value = Values.text(metric, e, cfg);
+        var cx = w / 2;
+        var bigY = DeviceProfile.bigCenterY(dc);
+
+        // The unit is part of the text: one table (Values) formats every value, so the
+        // big number and the tiles can never disagree. A long value shrinks instead
+        // of running off a compact screen.
+        var font = bigFont;
+        if (dc.getTextWidthInPixels(value, font) > w - 2 * DeviceProfile.margin(dc)) {
+            font = Graphics.FONT_NUMBER_MEDIUM;
+        }
 
         dc.setColor(fg, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(cx, bigY, DeviceProfile.bigFont(dc), value,
+        dc.drawText(cx, bigY, font, value,
                     Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
 
-        dc.setColor(Palette.muted(light), Graphics.COLOR_TRANSPARENT);
-        dc.drawText(cx, status + body * 0.30, DeviceProfile.labelFont(dc), unit,
-                    Graphics.TEXT_JUSTIFY_CENTER);
+        _drawZoneChip(dc, e, light);
+        _drawSecondary(dc, e, cfg, metric, fg, light);
+        _drawTiles(dc, e, cfg, fg, light);
+    }
 
-        // the other two metrics, small
-        _drawSecondary(dc, e, cfg, metric, fg, light, status, body);
+    hidden function _drawZoneChip(dc as Graphics.Dc, e as Engine, light as Boolean) as Void {
+        var w = dc.getWidth();
+        var font = DeviceProfile.labelFont(dc);
+        var label = "Z" + (e.zone + 1).toString();
+        var tw = dc.getTextWidthInPixels(label, font);
+        var fh = dc.getFontHeight(font);
+        var x = w - DeviceProfile.margin(dc) - tw;
+        var y = DeviceProfile.statusHeight(dc) + 4;
 
-        // four tiles
-        _drawTiles(dc, e, cfg, fg, light, status, body, m);
+        dc.setColor(Palette.zone(e.zone), Graphics.COLOR_TRANSPARENT);
+        dc.fillRectangle(x - 6, y + 2, 3, fh - 4);
+        dc.setColor(Palette.foreground(light), Graphics.COLOR_TRANSPARENT);
+        dc.drawText(x, y, font, label, Graphics.TEXT_JUSTIFY_LEFT);
     }
 
     hidden function _drawSecondary(dc as Graphics.Dc, e as Engine, cfg as Config,
-                                  primary as String, fg as Number, light as Boolean,
-                                  status as Number, body as Number) as Void {
+                                   primary as String, fg as Number, light as Boolean) as Void {
         var w = dc.getWidth();
-        var y = status + body * 0.37;
         var parts = [];
         for (var i = 0; i < cfg.mainMetrics.size(); i++) {
             if (i == cfg.primary) { continue; }
             var key = cfg.mainMetrics[i] as String;
             if (key.equals(primary)) { continue; }
-            if (key.equals("power")) {
-                parts.add(e.hasPower ? (e.powerSmooth.format("%.0f") + " W") : "-- W");
-            } else if (key.equals("speed")) {
-                parts.add(e.speedKmh.format("%.1f") + " km/h");
-            } else if (key.equals("hr")) {
-                parts.add(e.hasHr ? (e.hr.toString() + " bpm") : "-- bpm");
-            }
+            parts.add(Values.text(key, e, cfg));
         }
 
-        dc.setColor(fg, Graphics.COLOR_TRANSPARENT);
+        var y = DeviceProfile.secondaryY(dc);
         var third = w / 3;
+        var font = DeviceProfile.valueFont(dc);
+        dc.setColor(fg, Graphics.COLOR_TRANSPARENT);
         for (var k = 0; k < parts.size() && k < 2; k++) {
-            dc.drawText(third * (k + 1), y, DeviceProfile.valueFont(dc),
-                        (parts[k] as String), Graphics.TEXT_JUSTIFY_CENTER);
+            dc.drawText(third * (k + 1), y, font, parts[k] as String,
+                        Graphics.TEXT_JUSTIFY_CENTER);
         }
     }
 
+    // The value and its graph keep their own bands: the graph starts under the value,
+    // it is never drawn on top of it (D1).
     hidden function _drawTiles(dc as Graphics.Dc, e as Engine, cfg as Config,
-                               fg as Number, light as Boolean,
-                               status as Number, body as Number, m as Number) as Void {
-        var w = dc.getWidth();
-        var h = dc.getHeight();
-        var top = (status + body * 0.45).toNumber();
-        var tileH = ((h - m - top) / 2 - 6).toNumber();
-        var tileW = (w - 3 * m) / 2;
+                               fg as Number, light as Boolean) as Void {
+        var m = DeviceProfile.margin(dc);
+        // cockpit: the tiles fill the page region under the header; full page: the
+        // tiles start at the same line as before (EdgePro layout)
+        var top = (cfg.layout == 0) ? DeviceProfile.contentTop(dc, cfg.layout) : DeviceProfile.tilesTop(dc);
+        var tileW = DeviceProfile.tileW(dc);
+        var gap = DeviceProfile.gap(dc);
+        var tileH = (dc.getHeight() - m - top - gap) / 2;
+        if (tileH < 0) { tileH = 0; }
+        var labelFont = DeviceProfile.labelFont(dc);
+        var valueFont = DeviceProfile.valueFont(dc);
+        var labelH = dc.getFontHeight(labelFont);
+        var valueH = dc.getFontHeight(valueFont);
 
-        for (var i = 0; i < 4; i++) {
-            var label = (i < cfg.tiles.size()) ? (cfg.tiles[i] as String) : "--";
-            var x = m + (i % 2) * (tileW + m);
-            var y = top + (i / 2) * (tileH + 12);
+        for (var i = 0; i < TILE_COUNT; i++) {
+            var x = m + (i % 2) * (tileW + gap);
+            var y = top + (i / 2) * (tileH + gap);
 
-            // tile background: slightly lighter than page background
-            dc.setColor(light ? 0xE7E5E4 : 0x1C1917, Graphics.COLOR_TRANSPARENT);
+            dc.setColor(Palette.tile(light), Graphics.COLOR_TRANSPARENT);
             dc.fillRectangle(x, y, tileW, tileH);
 
+            var key = (i < cfg.tiles.size()) ? (cfg.tiles[i] as String) : "";
+
             dc.setColor(Palette.muted(light), Graphics.COLOR_TRANSPARENT);
-            dc.drawText(x + 4, y + 2, DeviceProfile.labelFont(dc), _label(label),
-                        Graphics.TEXT_JUSTIFY_LEFT);
+            dc.drawText(x + 4, y + 2, labelFont, Values.label(key), Graphics.TEXT_JUSTIFY_LEFT);
 
             dc.setColor(fg, Graphics.COLOR_TRANSPARENT);
-            dc.drawText(x + 4, y + 14, DeviceProfile.valueFont(dc), _value(label, e),
+            dc.drawText(x + 4, y + 2 + labelH, valueFont, Values.text(key, e, cfg),
                         Graphics.TEXT_JUSTIFY_LEFT);
 
-            _sparkline(dc, e, x + 4, y + 14, tileW - 8, tileH - 18, light);
+            var graphY = y + 2 + labelH + valueH + 2;
+            var graphH = y + tileH - 4 - graphY;
+            if (Values.valid(key, e)) {
+                _sparkline(dc, e, i, x + 4, graphY, tileW - 8, graphH, light);
+            }
         }
     }
 
-    // v1 uses the same power history for every tile; tile-specific histories are an M1 refinement.
-    hidden function _sparkline(dc as Graphics.Dc, e as Engine, x as Number, y as Number,
-                               width as Number, height as Number, light as Boolean) as Void {
-        if (width < 8 || height < 8) { return; }
-        var n = 30;
-        var baseY = y + height;
-        var maxV = 400.0;
+    // Each tile draws its own ring (Engine._updateTileHist): a tile showing cadence
+    // plots cadence, not power. Missing samples are gaps, never zeros, and the scale
+    // is fitted to the 30 s in the ring, so a small change stays visible.
+    hidden function _sparkline(dc as Graphics.Dc, e as Engine, tile as Number,
+                                x as Number, y as Number, width as Number, height as Number,
+                                light as Boolean) as Void {
+        if (width < 6 || height < 6) { return; }
+        var hist = e.tileHist(tile);
+        var start = e.tileHistIdx(tile);
+
+        var minV = 0.0;
+        var maxV = 0.0;
+        var seen = false;
+        for (var k = 0; k < TILE_SAMPLES; k++) {
+            var raw = hist[(start + k) % TILE_SAMPLES];
+            if (raw == null) { continue; }
+            var v = raw as Float;
+            if (!seen) {
+                minV = v;
+                maxV = v;
+                seen = true;
+            } else {
+                if (v < minV) { minV = v; }
+                if (v > maxV) { maxV = v; }
+            }
+        }
+        if (!seen) { return; }
+
+        var span = maxV - minV;
+        if (span < 1.0) {
+            // flat data: one line in the middle beats a graph that looks broken
+            dc.setColor(Palette.line(light), Graphics.COLOR_TRANSPARENT);
+            dc.drawLine(x, y + height / 2, x + width, y + height / 2);
+            return;
+        }
+
+        var stepX = (width * 1.0) / (TILE_SAMPLES - 1);
         var prevX = -1;
         var prevY = 0;
 
         dc.setColor(Palette.muted(light), Graphics.COLOR_TRANSPARENT);
-        for (var k = 0; k < n; k++) {
-            var idx = e.tapeIdx - n + k;
-            while (idx < 0) { idx += TAPE_LENGTH; }
-            var raw = e.tape[idx];
-            var v = (raw == null) ? 0.0 : (raw as Float);
-            var px = x + (width * k) / (n - 1);
-            var py = baseY - (v / maxV) * height;
+        for (var k = 0; k < TILE_SAMPLES; k++) {
+            var raw = hist[(start + k) % TILE_SAMPLES];
+            var px = x + (stepX * k).toNumber();
+            if (raw == null) {
+                prevX = -1;
+                continue;
+            }
+            var v = raw as Float;
+            var py = y + height - (((v - minV) / span) * height).toNumber();
             if (py < y) { py = y; }
+            if (py > y + height) { py = y + height; }
             if (prevX >= 0) {
                 dc.drawLine(prevX, prevY, px, py);
             }
@@ -142,30 +191,5 @@ class RidePage extends Page {
         }
     }
 
-    hidden function _label(key as String) as String {
-        if (key.equals("kj") || key.equals("work")) { return "WORK"; }
-        return key.toUpper();
-    }
-
-    hidden function _value(key as String, e as Engine) as String {
-        if (key.equals("time")) { return Format.duration(e.elapsed); }
-        if (key.equals("distance")) { return e.distanceKm.format("%.1f") + " km"; }
-        if (key.equals("kj") || key.equals("work")) { return Format.kilojoule(e.kj); }
-        if (key.equals("cadence")) { return e.cadence.toString() + " rpm"; }
-        if (key.equals("power")) { return Format.watts(e.powerSmooth, e.hasPower); }
-        if (key.equals("speed")) { return e.speedKmh.format("%.1f"); }
-        if (key.equals("hr")) { return Format.bpm(e.hr, e.hasHr); }
-        if (key.equals("np")) { return e.np.format("%.0f") + " W"; }
-        if (key.equals("tss")) { return e.tss.format("%.0f"); }
-        if (key.equals("ascent")) { return e.ascent.format("%.0f") + " m"; }
-        if (key.equals("grade")) { return e.grade.format("%.1f") + "%"; }
-        if (key.equals("vam")) { return e.vam.format("%.0f"); }
-        if (key.equals("wbal")) { return (e.wbal / 1000.0).format("%.1f") + " kJ"; }
-        if (key.equals("cho")) { return e.choGh.format("%.0f") + " g/h"; }
-        if (key.equals("fat")) { return e.fatGh.format("%.0f") + " g/h"; }
-        if (key.equals("avgSpeed")) { return e.speedAvg.format("%.1f"); }
-        if (key.equals("avgHr")) { return Format.bpm(e.hrAvg, e.hasHr); }
-        if (key.equals("durability")) { return (e.durability * 100.0).format("%.0f") + "%"; }
-        return "--";
-    }
+    // Formatting lives in Values: one table for every page (docs/06-ui-ux-audit.md §2).
 }

@@ -14,10 +14,16 @@
 
     <setting propertyKey="theme" title="Theme">
         <settingConfig type="list">
-            <listEntry value="0">Follow device</listEntry>
+            <listEntry value="0">Auto (sunrise/sunset)</listEntry>
             <listEntry value="1">Dark</listEntry>
             <listEntry value="2">Light</listEntry>
-            <listEntry value="3">By daylight</listEntry>
+        </settingConfig>
+    </setting>
+
+    <setting propertyKey="layout" title="Layout">
+        <settingConfig type="list">
+            <listEntry value="0">Cockpit (values on top, page below)</listEntry>
+            <listEntry value="1">Full page (like EdgePro)</listEntry>
         </settingConfig>
     </setting>
 
@@ -31,6 +37,10 @@
 
     <setting propertyKey="ftp" title="FTP (W, 0 = estimate from best 20 min)">
         <settingConfig type="numeric" min="0" max="600"/>
+    </setting>
+
+    <setting propertyKey="hrMax" title="Max heart rate (bpm)">
+        <settingConfig type="numeric" min="100" max="220"/>
     </setting>
 
     <setting propertyKey="pageRide" title="Page: Ride">
@@ -58,6 +68,249 @@
         <settingConfig type="boolean"/>
     </setting>
 
+    <setting propertyKey="tile1" title="Tile 1">
+        <settingConfig type="list">
+            <listEntry value="0">Time</listEntry>
+            <listEntry value="1">Moving time</listEntry>
+            <listEntry value="2">Distance</listEntry>
+            <listEntry value="3">Speed</listEntry>
+            <listEntry value="4">Average speed</listEntry>
+            <listEntry value="5">Max speed</listEntry>
+            <listEntry value="6">Power</listEntry>
+            <listEntry value="7">Power 10 s</listEntry>
+            <listEntry value="8">Power 30 s</listEntry>
+            <listEntry value="9">Average power</listEntry>
+            <listEntry value="10">NP</listEntry>
+            <listEntry value="11">IF</listEntry>
+            <listEntry value="12">TSS</listEntry>
+            <listEntry value="13">Work (kJ)</listEntry>
+            <listEntry value="14">Calories</listEntry>
+            <listEntry value="15">Ascent</listEntry>
+            <listEntry value="16">Descent</listEntry>
+            <listEntry value="17">Grade</listEntry>
+            <listEntry value="18">VAM</listEntry>
+            <listEntry value="19">Altitude</listEntry>
+            <listEntry value="20">Temperature</listEntry>
+            <listEntry value="21">Heart rate</listEntry>
+            <listEntry value="22">Average HR</listEntry>
+            <listEntry value="23">Max HR</listEntry>
+            <listEntry value="24">% of max HR</listEntry>
+            <listEntry value="25">HR zone</listEntry>
+            <listEntry value="26">% of CP</listEntry>
+            <listEntry value="27">Power zone</listEntry>
+            <listEntry value="28">Cadence</listEntry>
+            <listEntry value="29">Average cadence</listEntry>
+            <listEntry value="30">W' balance (kJ)</listEntry>
+            <listEntry value="31">W' balance (%)</listEntry>
+            <listEntry value="32">CP</listEntry>
+            <listEntry value="33">W'</listEntry>
+            <listEntry value="34">Durability</listEntry>
+            <listEntry value="35">Carbs g/h</listEntry>
+            <listEntry value="36">Fat g/h</listEntry>
+            <listEntry value="37">Carbs total</listEntry>
+            <listEntry value="38">Fluid ml/h</listEntry>
+            <listEntry value="39">Sodium mg/h</listEntry>
+            <listEntry value="40">Wind speed</listEntry>
+            <listEntry value="41">Wind relative</listEntry>
+            <listEntry value="42">Rain chance</listEntry>
+            <listEntry value="43">Humidity</listEntry>
+            <listEntry value="44">Feels like</listEntry>
+            <listEntry value="45">Gear</listEntry>
+            <listEntry value="46">Gear ratio</listEntry>
+            <listEntry value="47">Device battery</listEntry>
+            <listEntry value="48">Odometer</listEntry>
+            <listEntry value="49">Clock</listEntry>
+        </settingConfig>
+    </setting>
+
+    <setting propertyKey="tile2" title="Tile 2">
+        <settingConfig type="list">
+            <listEntry value="0">Time</listEntry>
+            <listEntry value="1">Moving time</listEntry>
+            <listEntry value="2">Distance</listEntry>
+            <listEntry value="3">Speed</listEntry>
+            <listEntry value="4">Average speed</listEntry>
+            <listEntry value="5">Max speed</listEntry>
+            <listEntry value="6">Power</listEntry>
+            <listEntry value="7">Power 10 s</listEntry>
+            <listEntry value="8">Power 30 s</listEntry>
+            <listEntry value="9">Average power</listEntry>
+            <listEntry value="10">NP</listEntry>
+            <listEntry value="11">IF</listEntry>
+            <listEntry value="12">TSS</listEntry>
+            <listEntry value="13">Work (kJ)</listEntry>
+            <listEntry value="14">Calories</listEntry>
+            <listEntry value="15">Ascent</listEntry>
+            <listEntry value="16">Descent</listEntry>
+            <listEntry value="17">Grade</listEntry>
+            <listEntry value="18">VAM</listEntry>
+            <listEntry value="19">Altitude</listEntry>
+            <listEntry value="20">Temperature</listEntry>
+            <listEntry value="21">Heart rate</listEntry>
+            <listEntry value="22">Average HR</listEntry>
+            <listEntry value="23">Max HR</listEntry>
+            <listEntry value="24">% of max HR</listEntry>
+            <listEntry value="25">HR zone</listEntry>
+            <listEntry value="26">% of CP</listEntry>
+            <listEntry value="27">Power zone</listEntry>
+            <listEntry value="28">Cadence</listEntry>
+            <listEntry value="29">Average cadence</listEntry>
+            <listEntry value="30">W' balance (kJ)</listEntry>
+            <listEntry value="31">W' balance (%)</listEntry>
+            <listEntry value="32">CP</listEntry>
+            <listEntry value="33">W'</listEntry>
+            <listEntry value="34">Durability</listEntry>
+            <listEntry value="35">Carbs g/h</listEntry>
+            <listEntry value="36">Fat g/h</listEntry>
+            <listEntry value="37">Carbs total</listEntry>
+            <listEntry value="38">Fluid ml/h</listEntry>
+            <listEntry value="39">Sodium mg/h</listEntry>
+            <listEntry value="40">Wind speed</listEntry>
+            <listEntry value="41">Wind relative</listEntry>
+            <listEntry value="42">Rain chance</listEntry>
+            <listEntry value="43">Humidity</listEntry>
+            <listEntry value="44">Feels like</listEntry>
+            <listEntry value="45">Gear</listEntry>
+            <listEntry value="46">Gear ratio</listEntry>
+            <listEntry value="47">Device battery</listEntry>
+            <listEntry value="48">Odometer</listEntry>
+            <listEntry value="49">Clock</listEntry>
+        </settingConfig>
+    </setting>
+
+    <setting propertyKey="tile3" title="Tile 3">
+        <settingConfig type="list">
+            <listEntry value="0">Time</listEntry>
+            <listEntry value="1">Moving time</listEntry>
+            <listEntry value="2">Distance</listEntry>
+            <listEntry value="3">Speed</listEntry>
+            <listEntry value="4">Average speed</listEntry>
+            <listEntry value="5">Max speed</listEntry>
+            <listEntry value="6">Power</listEntry>
+            <listEntry value="7">Power 10 s</listEntry>
+            <listEntry value="8">Power 30 s</listEntry>
+            <listEntry value="9">Average power</listEntry>
+            <listEntry value="10">NP</listEntry>
+            <listEntry value="11">IF</listEntry>
+            <listEntry value="12">TSS</listEntry>
+            <listEntry value="13">Work (kJ)</listEntry>
+            <listEntry value="14">Calories</listEntry>
+            <listEntry value="15">Ascent</listEntry>
+            <listEntry value="16">Descent</listEntry>
+            <listEntry value="17">Grade</listEntry>
+            <listEntry value="18">VAM</listEntry>
+            <listEntry value="19">Altitude</listEntry>
+            <listEntry value="20">Temperature</listEntry>
+            <listEntry value="21">Heart rate</listEntry>
+            <listEntry value="22">Average HR</listEntry>
+            <listEntry value="23">Max HR</listEntry>
+            <listEntry value="24">% of max HR</listEntry>
+            <listEntry value="25">HR zone</listEntry>
+            <listEntry value="26">% of CP</listEntry>
+            <listEntry value="27">Power zone</listEntry>
+            <listEntry value="28">Cadence</listEntry>
+            <listEntry value="29">Average cadence</listEntry>
+            <listEntry value="30">W' balance (kJ)</listEntry>
+            <listEntry value="31">W' balance (%)</listEntry>
+            <listEntry value="32">CP</listEntry>
+            <listEntry value="33">W'</listEntry>
+            <listEntry value="34">Durability</listEntry>
+            <listEntry value="35">Carbs g/h</listEntry>
+            <listEntry value="36">Fat g/h</listEntry>
+            <listEntry value="37">Carbs total</listEntry>
+            <listEntry value="38">Fluid ml/h</listEntry>
+            <listEntry value="39">Sodium mg/h</listEntry>
+            <listEntry value="40">Wind speed</listEntry>
+            <listEntry value="41">Wind relative</listEntry>
+            <listEntry value="42">Rain chance</listEntry>
+            <listEntry value="43">Humidity</listEntry>
+            <listEntry value="44">Feels like</listEntry>
+            <listEntry value="45">Gear</listEntry>
+            <listEntry value="46">Gear ratio</listEntry>
+            <listEntry value="47">Device battery</listEntry>
+            <listEntry value="48">Odometer</listEntry>
+            <listEntry value="49">Clock</listEntry>
+        </settingConfig>
+    </setting>
+
+    <setting propertyKey="tile4" title="Tile 4">
+        <settingConfig type="list">
+            <listEntry value="0">Time</listEntry>
+            <listEntry value="1">Moving time</listEntry>
+            <listEntry value="2">Distance</listEntry>
+            <listEntry value="3">Speed</listEntry>
+            <listEntry value="4">Average speed</listEntry>
+            <listEntry value="5">Max speed</listEntry>
+            <listEntry value="6">Power</listEntry>
+            <listEntry value="7">Power 10 s</listEntry>
+            <listEntry value="8">Power 30 s</listEntry>
+            <listEntry value="9">Average power</listEntry>
+            <listEntry value="10">NP</listEntry>
+            <listEntry value="11">IF</listEntry>
+            <listEntry value="12">TSS</listEntry>
+            <listEntry value="13">Work (kJ)</listEntry>
+            <listEntry value="14">Calories</listEntry>
+            <listEntry value="15">Ascent</listEntry>
+            <listEntry value="16">Descent</listEntry>
+            <listEntry value="17">Grade</listEntry>
+            <listEntry value="18">VAM</listEntry>
+            <listEntry value="19">Altitude</listEntry>
+            <listEntry value="20">Temperature</listEntry>
+            <listEntry value="21">Heart rate</listEntry>
+            <listEntry value="22">Average HR</listEntry>
+            <listEntry value="23">Max HR</listEntry>
+            <listEntry value="24">% of max HR</listEntry>
+            <listEntry value="25">HR zone</listEntry>
+            <listEntry value="26">% of CP</listEntry>
+            <listEntry value="27">Power zone</listEntry>
+            <listEntry value="28">Cadence</listEntry>
+            <listEntry value="29">Average cadence</listEntry>
+            <listEntry value="30">W' balance (kJ)</listEntry>
+            <listEntry value="31">W' balance (%)</listEntry>
+            <listEntry value="32">CP</listEntry>
+            <listEntry value="33">W'</listEntry>
+            <listEntry value="34">Durability</listEntry>
+            <listEntry value="35">Carbs g/h</listEntry>
+            <listEntry value="36">Fat g/h</listEntry>
+            <listEntry value="37">Carbs total</listEntry>
+            <listEntry value="38">Fluid ml/h</listEntry>
+            <listEntry value="39">Sodium mg/h</listEntry>
+            <listEntry value="40">Wind speed</listEntry>
+            <listEntry value="41">Wind relative</listEntry>
+            <listEntry value="42">Rain chance</listEntry>
+            <listEntry value="43">Humidity</listEntry>
+            <listEntry value="44">Feels like</listEntry>
+            <listEntry value="45">Gear</listEntry>
+            <listEntry value="46">Gear ratio</listEntry>
+            <listEntry value="47">Device battery</listEntry>
+            <listEntry value="48">Odometer</listEntry>
+            <listEntry value="49">Clock</listEntry>
+        </settingConfig>
+    </setting>
+
+    <setting propertyKey="tempUnit" title="Temperature unit">
+        <settingConfig type="list">
+            <listEntry value="0">Celsius</listEntry>
+            <listEntry value="1">Fahrenheit</listEntry>
+        </settingConfig>
+    </setting>
+
+    <setting propertyKey="windUnit" title="Wind unit">
+        <settingConfig type="list">
+            <listEntry value="0">km/h</listEntry>
+            <listEntry value="1">mph</listEntry>
+            <listEntry value="2">m/s</listEntry>
+        </settingConfig>
+    </setting>
+
+    <setting propertyKey="gearFormat" title="Gear format">
+        <settingConfig type="list">
+            <listEntry value="0">Teeth (50:14)</listEntry>
+            <listEntry value="1">Gear number</listEntry>
+            <listEntry value="2">Cog (4/12)</listEntry>
+        </settingConfig>
+    </setting>
+
     <setting propertyKey="carbTargetGh" title="Carbs target (g/h)">
         <settingConfig type="numeric" min="30" max="140"/>
     </setting>
@@ -68,5 +321,13 @@
 
     <setting propertyKey="bottleMl" title="Bottle size (ml)">
         <settingConfig type="numeric" min="300" max="1000"/>
+    </setting>
+
+    <setting propertyKey="wTarget" title="Workout target (W, 0 = off)">
+        <settingConfig type="numeric" min="0" max="800"/>
+    </setting>
+
+    <setting propertyKey="wStepSec" title="Workout step (s)">
+        <settingConfig type="numeric" min="30" max="3600"/>
     </setting>
 </settings>

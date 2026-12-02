@@ -60,6 +60,7 @@ Regola: **`onUpdate` non calcola**. Se un valore è troppo costoso per `compute`
 | FC + velocità + cadenza | 3 × 1800 | ~22 KB |
 | MMP (12 durate, running) | 12 × 2 | trascurabile |
 | Nastro 10 min per il disegno | 600 | ~5 KB |
+| Profilo salita (40 campioni di quota) | 40 | ~0.2 KB |
 | Font e stringhe | — | ~20 KB |
 | Codice + stack | — | ~40 KB |
 | **Totale** | | **~100 KB** |

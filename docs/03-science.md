@@ -121,6 +121,12 @@ come intervallo, non come numero esatto, e corretta dal profilo (VO2max, peso, e
 (trasportatori multipli), con adattamento gastrico progressivo. Il piano borraccia parte da
 60–80 g/h e sale con la durata e con lo storico dell'atleta.
 
+**Piano borraccia (aritmetica, non fisiologia)**: il volume orario è una quota del target
+di carboidrati (`liquid mL/h = 0.6 · target g/h`, 500 mg di sodio per litro), il tempo alla
+prossima borraccia è `misura_borraccia / liquid mL/h` in minuti e il contatore è
+`ore · liquid / misura`. Sono numeri di pianificazione: il tasso di sudorazione vero non è
+derivabile dalla potenza e resta un valore manuale.
+
 ## 5. Calore
 
 - **Heat strain**: indice normalizzato sulla temperatura core (soglia 38.5 °C, tetto 40 °C),
@@ -182,3 +188,18 @@ tratti rettilinei a potenza costante. Va mostrato con un indicatore di qualità 
 2. Se l'effetto è applicabile al ciclismo su strada e riproducibile → formula + test numerico.
 3. Se cambia un default (es. intake massimo), si versiona il profilo e si documenta il cambio.
 4. Se è solo marketing di uno studio singolo → si archivia con motivazione.
+
+## 10. Profilo altimetrico della salita (visualizzazione, non modello)
+
+Non è una formula nuova: è il disegno dei campioni di quota che il motore già riceve.
+Un campione ogni 5 s per la salita corrente, in un anello di 40 punti, con minimo e massimo
+per scalare il grafico. Regole, perché resti un dato e non una decorazione:
+
+- nessun campione inventato: se la quota non è disponibile, il punto non c'è e la linea si
+  interrompe (come i grafici delle tile);
+- il grafico parte solo con almeno 2 campioni, altrimenti la card resta senza profilo;
+- la quota viene dal barometro o dal GPS del device, la stessa di `totalAscent`: non si
+  ricostruisce da potenza e velocità.
+
+Riferimento di prodotto: EdgePro disegna lo stesso profilo; il nostro lo rende con i campioni
+grezzi e senza smoothing, così un strappo si vede invece di essere spianato.

@@ -6,7 +6,7 @@
   <a href="https://github.com/quadrellif90-collab/Garmin-Ai-evolution/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/quadrellif90-collab/Garmin-Ai-evolution/actions/workflows/ci.yml/badge.svg"></a>
   <a href="https://github.com/quadrellif90-collab/Garmin-Ai-evolution/actions/workflows/beta.yml"><img alt="beta" src="https://github.com/quadrellif90-collab/Garmin-Ai-evolution/actions/workflows/beta.yml/badge.svg"></a>
   <a href="https://github.com/quadrellif90-collab/Garmin-Ai-evolution/releases/latest"><img alt="Ultima release" src="https://img.shields.io/github/v/release/quadrellif90-collab/Garmin-Ai-evolution?style=flat-square&label=release&color=E8B84B"></a>
-  <img alt="Device" src="https://img.shields.io/badge/device-11%20Edge-E8B84B?style=flat-square">
+  <img alt="Device" src="https://img.shields.io/badge/device-12%20Edge-E8B84B?style=flat-square">
   <img alt="Dati" src="https://img.shields.io/badge/data-on--device%20%C2%B7%20offline-E8B84B?style=flat-square">
   <a href="LICENSE"><img alt="Licenza: source-available" src="https://img.shields.io/badge/license-source--available-6B737B?style=flat-square"></a>
 </p>
@@ -60,6 +60,7 @@ senza login: prendi il file del tuo modello, copialo in `GARMIN/APPS/` e riavvia
 | Garmin Edge | File | Note |
 |---|---|---|
 | **Edge 1030 Plus** | [`edge1030plus.prg`](https://github.com/quadrellif90-collab/Garmin-Ai-evolution/releases/latest/download/edge1030plus.prg) | Device di riferimento: build CI + typecheck **strict**. |
+| **Edge 1060** | [`edge1060.prg`](https://github.com/quadrellif90-collab/Garmin-Ai-evolution/releases/latest/download/edge1060.prg) | Compilato e verificato in CI. |
 | **Edge 1050** | [`edge1050.prg`](https://github.com/quadrellif90-collab/Garmin-Ai-evolution/releases/latest/download/edge1050.prg) | Compilato e verificato in CI. |
 | **Edge 1040 / 1040 Solar** | [`edge1040.prg`](https://github.com/quadrellif90-collab/Garmin-Ai-evolution/releases/latest/download/edge1040.prg) | Compilato e verificato in CI. |
 | **Edge 840** | [`edge840.prg`](https://github.com/quadrellif90-collab/Garmin-Ai-evolution/releases/latest/download/edge840.prg) | Compilato e verificato in CI. |
@@ -77,7 +78,7 @@ device, senza messaggi di errore. Il nome del file nella Release è esattamente 
 > **Firma effimera.** Il `.prg` è firmato con una chiave generata al volo nel job di build: basta per
 > l'installazione via USB, non serve e non consente di pubblicare sul Connect IQ Store.
 >
-> **Prima di un tag** il workflow [`beta`](.github/workflows/beta.yml) compila tutti e 11 i device e
+> **Prima di un tag** il workflow [`beta`](.github/workflows/beta.yml) compila tutti e 12 i device e
 > lascia i file nell'artefatto `aievolution-dev-<sha>` (nome del tag per una run su tag). Se la Release
 > non c'è ancora, scarica da **Actions → beta → artefatto**.
 
@@ -126,23 +127,40 @@ Tre componenti, ognuno con un compito preciso:
 | **Effort** | Nastro degli ultimi 10 minuti, **W′ balance** in joule con recupero, card salita (profilo, pendenza, VAM, metri). |
 | **Lap** | Frazione corrente contro la precedente, tempo in zona. |
 | **Analysis** | Best 5 s / 2 / 5 / 20 min, NP, TSS, lavoro, dislivello. |
-| **Weather** | Vento relativo alla direzione, raffiche, pioggia, prossime 6 h — segnaposto *milestone M2*. |
-| **Body** | CHO/fat da potenza, piano mangia/bevi, reminder, temperatura CORE — segnaposto *milestone M2*. |
-| **Workout** | Target grande, push/ease, tempo in target, step successivo — segnaposto *milestone M2*. |
-| **Bike** | Di2/AXS/eTap, marcia, cross-chain, bilanciamento L/R, batterie — segnaposto *milestone M2*. |
+| **Weather** | Vento relativo alla direzione, raffiche, pioggia, prossime 6 h da `Toybox.Weather` (sync dal telefono). |
+| **Body** | CHO/fat da potenza, piano mangia/bevi, reminder, temperatura CORE (`--` senza sensore). |
+| **Workout** | Target grande, push/ease, tempo in target, step successivo (target manuale). |
+| **Bike** | Di2/AXS/eTap, marcia, cross-chain, bilanciamento L/R, batterie. |
+
+**Layout** (impostazioni `Display → Layout`): **Cockpit** (default) tiene numero grande, due
+secondari e zona **fissi in alto** e gira la pagina **sotto**, senza coprirli; **Pagina intera**
+fa occupare tutto lo schermo alla pagina, come EdgePro. In cockpit il tap sul numero cicla la
+metrica, il tap a sinistra/destra sotto gira la pagina, il tap sulla barra cambia tema.
 
 Accanto a **CP** e **W′** un suffisso dice da dove viene il numero: `man` = inserito a mano o dal
 coach, `auto` = stimato a bordo, `def` = default finché la stima non è possibile.
+
+## Copertura
+
+| Cosa | Conteggio | Dove |
+| --- | --- | --- |
+| Pagine | 8 (Weather, Workout e Bike compaiono solo con il dato) | `datafield/source/pages/` |
+| Valori | 50, una sola tabella per numero, tile, FIT e impostazioni | `core/Values.mc` |
+| Impostazioni | 28 voci, tile come lista di 50 valori, 5 lingue | `resources/settings/settings.xml` |
+| Lingue | eng, ita, deu, fra, spa (`name()` da `Rez.Strings`) | `resources-*/strings/` |
+| Device | 12 Edge | `manifest.xml` = `scripts/build.sh` |
+| Test | 6 suite: modello, parità, FIT, store | `coach/tests/` |
 
 ## Stato
 
 | Fase | Stato |
 | --- | --- |
 | M0 – Fondamenta, toolchain, CI | toolchain e CI verdi |
-| M1 – Core data field e parità pagine Ride/Effort/Lap/Analysis | scaffold pronto |
-| M2 – Parità pagine Weather/Body/Workout/Bike | backlog |
+| M1 – Core data field e parità pagine Ride/Effort/Lap/Analysis | 8 pagine + 50 valori + cockpit + profilo salita (S1.6, S1.10, S3.10) |
+| M2 – Parità pagine Weather/Body/Workout/Bike | 8 pagine; Workout manuale + beep, CORE/L-R/raffiche/batteria Di2 = `--` |
+| M2.5 – Dove EdgePro è avanti | [docs/06 §8](docs/06-ui-ux-audit.md#8-dove-edgepro-è-ancora-avanti): E1–E12 |
 | M3 – Motore scientifico v2 (CP 3 parametri, W'bal ODE, durabilità, DFA-a1) | backlog |
-| M4 – Auto-apprendimento (FIT fields + AI Coach service) | backlog |
+| M4 – Auto-apprendimento (FIT fields + AI Coach service) | coach FIT/store/CLI/backtest fatti; push profilo + FIT developer fields in M4 |
 | M5 – Beta chiusa su strada | backlog |
 | M6 – Release 1.0 su Connect IQ Store | backlog |
 | M7 – Aggiornamenti scientifici continui | backlog |
@@ -158,7 +176,10 @@ datafield/            app Connect IQ (Monkey C)
   source/             App, View, engine di calcolo, pagine
 coach/                motore di analisi (Python, zero dipendenze obbligatorie)
   aicoach/model.py    CP/W', W'bal, NP/TSS, substrati, calore, durabilita, CdA, DFA-a1
-  tests/              test di riferimento numerici
+  aicoach/fit.py      lettore FIT (potenza, FC, cadenza, velocita, quota, distanza)
+  aicoach/store.py    profilo versionato, changelog, rollback
+  aicoach/cli.py      build/backtest offline da riga di comando
+  tests/              test numerici + parita impostazioni/device/lingue
 docs/                 specifica, architettura, scienza, dati/privacy, ambiente di sviluppo
   releases/           note di release scritte a mano, una per tag
 ROADMAP.md            milestone, step, criteri di accettazione
@@ -183,7 +204,7 @@ openssl pkcs8 -topk8 -inform PEM -outform DER -in developer_key.pem -out develop
 monkeyc -d edge1030plus -f datafield/monkey.jungle \
         -o out/aievolution.prg -y developer_key.der
 
-# 4. build per tutti i device del manifest (11 Edge)
+# 4. build per tutti i device del manifest (12 Edge)
 CONNECTIQ_SDK_DIR=~/connectiq-sdk bash scripts/build.sh
 
 # 5. simulatore
@@ -205,11 +226,11 @@ release**, con note scritte a mano e `.prg` allegati. Il flusso è sempre lo ste
 1. **Note**: scrivi `docs/releases/<tag>.md` (es. `docs/releases/v0.1.2.md`) con cosa cambia e cosa
    deve fare chi scarica.
 2. **Commit + push**: committa codice, test e note su `main`. La CI ([`ci.yml`](.github/workflows/ci.yml))
-   deve essere verde: test del modello, XML delle risorse, build di tutti gli 11 device.
+   deve essere verde: test del modello, XML delle risorse, build di tutti i 12 device.
 3. **Tag**: pusha `v<major>.<minor>.<patch>`. Il workflow [`beta`](.github/workflows/beta.yml) fa
    checkout dell'albero taggato, ricompila i device, scrive `SHA256SUMS` e allega i `.prg` e il file
    alla Release con `--notes-file docs/releases/<tag>.md`.
-4. **Verifica**: Release pubblicata con 11 `.prg` + `SHA256SUMS` e note uguali al file; link del
+4. **Verifica**: Release pubblicata con 12 `.prg` + `SHA256SUMS` e note uguali al file; link del
    README che puntano a `releases/latest`.
 5. **Link**: aggiorna l'indice in [CHANGELOG.md](CHANGELOG.md) e i link interni toccati dalla modifica.
 
@@ -233,9 +254,10 @@ Regole:
 - [Ambiente di sviluppo](docs/05-dev-environment.md)
 - [ADR 0001 – data field Monkey C](docs/adr/0001-monkey-c-data-field.md)
 - [ADR 0002 – offline-first, profilo versionato](docs/adr/0002-offline-first-profile.md)
+- [Audit UI/UX, parità con EdgePro e piano dei miglioramenti](docs/06-ui-ux-audit.md)
 - [Roadmap e gate di uscita](ROADMAP.md)
 - [Indice delle release](CHANGELOG.md)
-- [Note della v0.1.3](docs/releases/v0.1.3.md) · [v0.1.2](docs/releases/v0.1.2.md) · [v0.1.1](docs/releases/v0.1.1.md) · [v0.1.0](docs/releases/v0.1.0.md)
+- [Note della v0.2.0](docs/releases/v0.2.0.md) · [v0.1.3](docs/releases/v0.1.3.md) · [v0.1.2](docs/releases/v0.1.2.md) · [v0.1.1](docs/releases/v0.1.1.md) · [v0.1.0](docs/releases/v0.1.0.md)
 
 ## Dati e privacy
 

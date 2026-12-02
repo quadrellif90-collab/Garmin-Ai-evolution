@@ -33,6 +33,10 @@ jobs:
           files = [
               "datafield/manifest.xml",
               "datafield/resources/strings/strings.xml",
+              "datafield/resources-ita/strings/strings.xml",
+              "datafield/resources-deu/strings/strings.xml",
+              "datafield/resources-fra/strings/strings.xml",
+              "datafield/resources-spa/strings/strings.xml",
               "datafield/resources/settings/settings.xml",
               "datafield/resources/properties/properties.xml",
               "datafield/resources/drawables/drawables.xml",

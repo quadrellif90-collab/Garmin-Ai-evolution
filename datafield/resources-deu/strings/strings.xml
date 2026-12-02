@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<strings>
+    <string id="AppName">AI Evolution</string>
+    <string id="PageRide">Fahrt</string>
+    <string id="PageEffort">Belastung</string>
+    <string id="PageLap">Runde</string>
+    <string id="PageAnalysis">Analyse</string>
+    <string id="PageWeather">Wetter</string>
+    <string id="PageBody">Körper</string>
+    <string id="PageWorkout">Workout</string>
+    <string id="PageBike">Bike</string>
+    <string id="NotAvailable">--</string>
+    <string id="ComingInM2">M2</string>
+</strings>
