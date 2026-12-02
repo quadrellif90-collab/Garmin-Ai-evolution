@@ -214,9 +214,28 @@ docs/releases/<tag>.md        # es. docs/releases/v0.1.0.md
    committato dopo il tag non esiste in quella run.
 3. Pusha il tag: il workflow compila tutti i device, allega i `.prg` e crea la Release con `--notes-file`.
 
-Se il file manca o è vuoto (0 byte) il job **fallisce** prima di chiamare `gh`, con un'annotazione che dice
-quale file scrivere e committare. Non viene creata nessuna Release: niente più Release con il solo
-*Full Changelog* per una dimenticanza. Anche il rerun su un tag già pubblicato passa `--notes-file`, quindi il
+Il controllo è in [`scripts/check-release-notes.sh`](../scripts/check-release-notes.sh) e si può lanciare prima
+del push:
+
+```bash
+bash scripts/check-release-notes.sh v0.1.1   # exit 0 se esiste, non è vuoto e è committato
+bash scripts/check-release-notes.sh          # usa il tag su HEAD
+```
+
+Lo script lo usano anche il job `beta` e un hook pre-push, quindi la regola sta in un solo posto. Per
+attivare l'hook una volta per clone (i file aggiunti via API sono 644):
+
+```bash
+git config core.hooksPath .githooks
+chmod +x .githooks/pre-push
+```
+
+L'hook guarda solo i tag del push (`refs/tags/*`, salta le cancellazioni) e ferma il push quando lo script
+esce con errore.
+
+Se il file manca o è vuoto (0 byte) lo script esce con errore e il job **fallisce** prima di chiamare `gh`,
+con un'annotazione che dice quale file scrivere e committare. Non viene creata nessuna Release: niente più
+Release con il solo *Full Changelog* per una dimenticanza. Anche il rerun su un tag già pubblicato passa `--notes-file`, quindi il
 file è l'unica fonte delle note e `--generate-notes` non viene più usato: se modifichi le note dalla pagina
 GitHub, il rerun del tag le riporta al contenuto del file.
 
