@@ -17,7 +17,7 @@ class Page {
     // The page name comes from the resources, not from the code: a language folder
     // (resources-ita, resources-deu, ...) renames the pages without touching a class
     // (docs/06-ui-ux-audit.md, D11).
-    function title(id as Number) as String {
+    function title(id as Lang.ResourceId) as String {
         var s = WatchUi.loadResource(id);
         if (s == null) { return ""; }
         return s.toString();
