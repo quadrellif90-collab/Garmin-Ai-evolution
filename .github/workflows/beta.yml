@@ -57,6 +57,13 @@ jobs:
           OUT_DIR=out \
           bash scripts/build.sh
 
+      - name: write the SHA-256 digests
+        run: |
+          # One line per .prg in the sha256sum format, so `sha256sum -c
+          # SHA256SUMS` works in the folder where the user downloaded the
+          # binary. Attached to the Release with the .prg.
+          ( cd out && sha256sum *.prg > SHA256SUMS && cat SHA256SUMS )
+
       - name: version label
         id: version
         run: |
@@ -72,7 +79,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: aievolution-${{ steps.version.outputs.label }}
-          path: out/*.prg
+          path: |
+            out/*.prg
+            out/SHA256SUMS
           if-no-files-found: error
 
       - name: attach the .prg to the release
@@ -93,10 +102,10 @@ jobs:
           fi
 
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-            gh release upload "$GITHUB_REF_NAME" out/*.prg --clobber
+            gh release upload "$GITHUB_REF_NAME" out/*.prg out/SHA256SUMS --clobber
             gh release edit "$GITHUB_REF_NAME" --notes-file "$notes_file"
           else
-            gh release create "$GITHUB_REF_NAME" out/*.prg \
+            gh release create "$GITHUB_REF_NAME" out/*.prg out/SHA256SUMS \
               --title "AI Evolution $GITHUB_REF_NAME" \
               --notes-file "$notes_file"
           fi

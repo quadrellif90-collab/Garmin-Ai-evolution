@@ -13,6 +13,7 @@
 
 <p align="center">
   <a href="#download">⬇&nbsp;Download</a> ·
+  <a href="#verifica-del-download">🔐&nbsp;Verifica</a> ·
   <a href="#installazione-sul-tuo-edge">🔧&nbsp;Installazione</a> ·
   <a href="#pagine">📊&nbsp;Pagine</a> ·
   <a href="ROADMAP.md">🗺&nbsp;Roadmap</a> ·
@@ -34,6 +35,7 @@ Garmin invece di aspettare che tu inserisca FTP e W' a mano**.
 ## Indice
 
 - [Download](#download)
+- [Verifica del download](#verifica-del-download)
 - [Installazione sul tuo Edge](#installazione-sul-tuo-edge)
 - [Cosa fa](#cosa-fa)
 - [Pagine](#pagine)
@@ -79,9 +81,25 @@ device, senza messaggi di errore. Il nome del file nella Release è esattamente 
 > lascia i file nell'artefatto `aievolution-dev-<sha>` (nome del tag per una run su tag). Se la Release
 > non c'è ancora, scarica da **Actions → beta → artefatto**.
 
+## Verifica del download
+
+Ogni Release allega anche [`SHA256SUMS`](https://github.com/quadrellif90-collab/Garmin-Ai-evolution/releases/latest/download/SHA256SUMS),
+con l'hash SHA-256 di ogni `.prg` di quella Release. Metti il file e il `SHA256SUMS` nella stessa
+cartella e controlla **prima** di copiare sull'Edge:
+
+```bash
+sha256sum -c SHA256SUMS          # Linux / Git Bash
+shasum -a 256 -c SHA256SUMS      # macOS
+```
+
+Ogni riga dell'elenco è `hash  nomefile`: il comando ricalcola l'hash dei file presenti e stampa
+`OK` per ognuno. Se stampa `FAILED` o dice che un file manca, riscarica quel `.prg`: non copiarlo
+sul device. Gli hash sono quelli della Release, non cambiano tra due download dello stesso asset.
+
 ## Installazione sul tuo Edge
 
-1. Copia in `GARMIN/APPS/` il `.prg` del tuo modello (tabella sopra), **non** in `GARMIN/Apps/NewFiles`.
+1. Verifica il digest (sezione sopra), poi copia in `GARMIN/APPS/` il `.prg` del tuo modello (tabella
+   sopra), **non** in `GARMIN/Apps/NewFiles`.
 2. Smonta il disco in modo sicuro, scollega il cavo e riavvia l'Edge.
 3. Profilo attività → **Schermate dati** → schermata con **un campo** → *Connect IQ* → **AI Evolution**.
 4. Se il campo non compare, il `.prg` è nel posto sbagliato o è compilato per un altro modello.
@@ -189,10 +207,10 @@ release**, con note scritte a mano e `.prg` allegati. Il flusso è sempre lo ste
 2. **Commit + push**: committa codice, test e note su `main`. La CI ([`ci.yml`](.github/workflows/ci.yml))
    deve essere verde: test del modello, XML delle risorse, build di tutti gli 11 device.
 3. **Tag**: pusha `v<major>.<minor>.<patch>`. Il workflow [`beta`](.github/workflows/beta.yml) fa
-   checkout dell'albero taggato, ricompila i device, allega i `.prg` e crea la Release con
-   `--notes-file docs/releases/<tag>.md`.
-4. **Verifica**: Release pubblicata con 11 asset e note uguali al file; link del README che puntano
-   a `releases/latest`.
+   checkout dell'albero taggato, ricompila i device, scrive `SHA256SUMS` e allega i `.prg` e il file
+   alla Release con `--notes-file docs/releases/<tag>.md`.
+4. **Verifica**: Release pubblicata con 11 `.prg` + `SHA256SUMS` e note uguali al file; link del
+   README che puntano a `releases/latest`.
 5. **Link**: aggiorna l'indice in [CHANGELOG.md](CHANGELOG.md) e i link interni toccati dalla modifica.
 
 Regole:

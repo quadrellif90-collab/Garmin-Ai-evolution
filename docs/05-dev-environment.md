@@ -114,9 +114,18 @@ pubblica i binari. Non serve autenticarsi per compilarli, ma per scaricare l'art
    Edge 1040 → `edge1040.prg`, Edge 1050 → `edge1050.prg`, Edge 840 → `edge840.prg`,
    Edge 530 → `edge530.prg`, Edge 540 → `edge540.prg`, Edge 550 → `edge550.prg`,
    Edge 830 → `edge830.prg`, Edge 850 → `edge850.prg`, Edge Explore 2 → `edgeexplore2.prg`.
+4. Verifica il digest prima di copiare: ogni Release allega anche `SHA256SUMS`. Nella cartella dei
+   download, con il `.prg` e il `SHA256SUMS`:
 
-Se il repository ha una release (tag `v*`, es. `v0.1.0`), i `.prg` sono allegati direttamente
-alle pagina **Releases** e si scaricano senza login: `Releases → v0.1.0 → Assets`.
+   ```bash
+   sha256sum -c SHA256SUMS          # Linux / Git Bash
+   shasum -a 256 -c SHA256SUMS      # macOS
+   ```
+
+   `OK` per il tuo file: puoi installarlo. `FAILED` o file mancante: riscarica, non copiare sul device.
+
+Se il repository ha una release (tag `v*`, es. `v0.1.0`), i `.prg` e il `SHA256SUMS` sono allegati
+direttamente alla pagina **Releases** e si scaricano senza login: `Releases → v0.1.0 → Assets`.
 
 > La firma del `.prg` prodotto dalla CI è fatta con una chiave effimera generata nel job.
 > Per l'installazione via USB non viene verificata e va benissimo; conta solo per pubblicare
@@ -212,7 +221,8 @@ docs/releases/<tag>.md        # es. docs/releases/v0.1.0.md
 1. Scrivi le note in `docs/releases/<tag>.md`, con lo stesso nome del tag che stai per pushare.
 2. Committa il file **prima** di pushare il tag: il job fa checkout dell'albero taggato, quindi un file
    committato dopo il tag non esiste in quella run.
-3. Pusha il tag: il workflow compila tutti i device, allega i `.prg` e crea la Release con `--notes-file`.
+3. Pusha il tag: il workflow compila tutti i device, scrive `SHA256SUMS`, allega i `.prg` e il file
+e crea la Release con `--notes-file`.
 
 Il controllo è in [`scripts/check-release-notes.sh`](../scripts/check-release-notes.sh) e si può lanciare prima
 del push:
