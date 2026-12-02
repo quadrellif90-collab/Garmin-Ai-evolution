@@ -96,9 +96,8 @@ class AiEvolutionView extends WatchUi.DataField {
 
         // auto pages: a forecast that arrives, a drivetrain that pairs or a target that
         // is set adds its page; a lost one removes it. Nothing to draw, only a check.
-        if (_engine.hasWeather != _hasWeather
-            || _engine.hasGear != _hasGear
-            || (_cfg.wTarget > 0.0) != _hasWorkout) {
+        if (_engine.hasWeather != _hasWeather || _engine.hasGear != _hasGear ||
+            (_cfg.wTarget > 0.0) != _hasWorkout) {
             _buildPages();
         }
 

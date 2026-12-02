@@ -32,15 +32,15 @@ class Values {
     }
 
     static function valid(key as String, e as Engine) as Boolean {
-        if (key.equals("power") || key.equals("power10") || key.equals("power30")
-            || key.equals("avgPower") || key.equals("np") || key.equals("pctFtp")
-            || key.equals("powerZone") || key.equals("cp") || key.equals("wprime")
-            || key.equals("wbal") || key.equals("wbalPct") || key.equals("cho")
-            || key.equals("fat") || key.equals("if") || key.equals("tss")) {
+        if (key.equals("power") || key.equals("power10") || key.equals("power30") ||
+            key.equals("avgPower") || key.equals("np") || key.equals("pctFtp") ||
+            key.equals("powerZone") || key.equals("cp") || key.equals("wprime") ||
+            key.equals("wbal") || key.equals("wbalPct") || key.equals("cho") ||
+            key.equals("fat") || key.equals("if") || key.equals("tss")) {
             return e.hasPower;
         }
-        if (key.equals("hr") || key.equals("avgHr") || key.equals("maxHr")
-            || key.equals("hrPct") || key.equals("hrZone")) {
+        if (key.equals("hr") || key.equals("avgHr") || key.equals("maxHr") ||
+            key.equals("hrPct") || key.equals("hrZone")) {
             return e.hasHr;
         }
         if (key.equals("speed") || key.equals("avgSpeed") || key.equals("maxSpeed")) {
@@ -51,8 +51,8 @@ class Values {
         if (key.equals("altitude") || key.equals("grade") || key.equals("vam")) {
             return e.hasAltitude;
         }
-        if (key.equals("temperature") || key.equals("windSpeed") || key.equals("windRel")
-            || key.equals("rain") || key.equals("humidity") || key.equals("feels")) {
+        if (key.equals("temperature") || key.equals("windSpeed") || key.equals("windRel") ||
+            key.equals("rain") || key.equals("humidity") || key.equals("feels")) {
             return e.hasWeather;
         }
         // time, distance, kJ, calories, ascent, durability, carbs, fluid, battery, ...
