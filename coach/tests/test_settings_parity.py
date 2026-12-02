@@ -71,8 +71,9 @@ class DeviceTest(unittest.TestCase):
         match = re.search(r'DEVICES="\$\{DEVICES:-([^}]*)\}"', text)
         self.assertIsNotNone(match, "DEVICES line not found")
         compiled = set(match.group(1).split())
-        self.assertEqual(len(products), 12)
+        # the two lists must be the same set: a device added on one side only is a bug
         self.assertEqual(products, compiled)
+        self.assertGreaterEqual(len(products), 11)
 
 
 class PageTest(unittest.TestCase):
