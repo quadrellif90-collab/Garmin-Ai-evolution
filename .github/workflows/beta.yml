@@ -80,26 +80,23 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          # Hand-written release notes live in docs/releases/<tag>.md (e.g.
-          # docs/releases/v0.1.1.md). The file has to be committed before the tag
-          # is pushed, because this job checks out the tagged tree. When the file
-          # is missing or empty, the release keeps GitHub's generated changelog.
+          # Release notes are written by hand in docs/releases/<tag>.md (e.g.
+          # docs/releases/v0.1.0.md) and must be committed before the tag is
+          # pushed, because this job checks out the tagged tree. A tag without
+          # that file fails the job, so a release never ships with only GitHub's
+          # generated changelog.
           notes_file="docs/releases/${GITHUB_REF_NAME}.md"
-          if [ -s "$notes_file" ]; then
-            notes_args=(--notes-file "$notes_file")
-            echo "release notes: $notes_file"
-          else
-            notes_args=(--generate-notes)
-            echo "release notes: no $notes_file, using the generated changelog"
+          if [ ! -s "$notes_file" ]; then
+            echo "::error::$notes_file is missing or empty; write the release notes and commit them before pushing $GITHUB_REF_NAME"
+            exit 1
           fi
+          echo "release notes: $notes_file"
 
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
             gh release upload "$GITHUB_REF_NAME" out/*.prg --clobber
-            if [ -s "$notes_file" ]; then
-              gh release edit "$GITHUB_REF_NAME" "${notes_args[@]}"
-            fi
+            gh release edit "$GITHUB_REF_NAME" --notes-file "$notes_file"
           else
             gh release create "$GITHUB_REF_NAME" out/*.prg \
               --title "AI Evolution $GITHUB_REF_NAME" \
-              "${notes_args[@]}"
+              --notes-file "$notes_file"
           fi
