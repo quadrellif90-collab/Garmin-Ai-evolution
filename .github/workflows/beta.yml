@@ -80,17 +80,17 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          # Release notes are written by hand in docs/releases/<tag>.md (e.g.
-          # docs/releases/v0.1.0.md) and must be committed before the tag is
-          # pushed, because this job checks out the tagged tree. A tag without
-          # that file fails the job, so a release never ships with only GitHub's
-          # generated changelog.
+          # Release notes are written by hand in docs/releases/<tag>.md and must be
+          # committed before the tag is pushed, because this job checks out the
+          # tagged tree. scripts/check-release-notes.sh holds that rule, for the
+          # local check before the push and for this job: a tag without the file
+          # fails here, so a release never ships with only GitHub's generated
+          # changelog.
           notes_file="docs/releases/${GITHUB_REF_NAME}.md"
-          if [ ! -s "$notes_file" ]; then
-            echo "::error::$notes_file is missing or empty; write the release notes and commit them before pushing $GITHUB_REF_NAME"
+          if ! bash scripts/check-release-notes.sh "$GITHUB_REF_NAME"; then
+            echo "::error::release notes check failed for $GITHUB_REF_NAME: write and commit $notes_file before pushing the tag"
             exit 1
           fi
-          echo "release notes: $notes_file"
 
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
             gh release upload "$GITHUB_REF_NAME" out/*.prg --clobber
