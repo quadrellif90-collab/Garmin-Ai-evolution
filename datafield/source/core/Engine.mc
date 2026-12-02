@@ -852,11 +852,11 @@ class Engine {
             return;
         }
         var now = Time.now();
-        var rise = Weather.getSunrise(loc as Position.Location, now);
-        var set = Weather.getSunset(loc as Position.Location, now);
-        if (rise == null || set == null) { return; }
+        var sunRise = Weather.getSunrise(loc as Position.Location, now);
+        var sunSet = Weather.getSunset(loc as Position.Location, now);
+        if (sunRise == null || sunSet == null) { return; }
         var t = now.value();
-        daylight = (t >= rise.value() && t < set.value());
+        daylight = (t >= sunRise.value() && t < sunSet.value());
     }
 
     // Workout: a manual target, because a Connect IQ data field cannot read the
