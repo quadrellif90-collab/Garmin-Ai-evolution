@@ -15,14 +15,15 @@ jobs:
     name: attach SHA256SUMS to every release
     runs-on: ubuntu-latest
     steps:
+      # gh release upload needs a repository context: the checkout gives it a
+      # git remote, while every read below still names -R explicitly.
+      - uses: actions/checkout@v4
+
       - name: attach SHA256SUMS to every release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          # No checkout in this job: every gh call names the repository with
-          # -R, otherwise gh looks for a git remote and fails with "not a git
-          # repository" (a `for` over an empty list would still exit 0).
           tags=$(gh release list -R "$GITHUB_REPOSITORY" --limit 100 \
             --json tagName --jq '.[].tagName')
           if [[ -z "$tags" ]]; then
