@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Default values for the Connect IQ settings.
+  Default values for the Connect IQ settings. Every setting must have a property here,
+  or the build stops with "Property not found for the property key".
 
   The athlete profile is derived on the device from the ride, so nothing has to be entered
   by hand: 0 means "estimate it". A manual value, or the one pushed by the coach, wins.
@@ -10,9 +11,10 @@
     <property id="mainMetrics" type="string">power,speed,hr</property>
     <property id="powerSmoothing" type="number">3</property>
     <property id="theme" type="number">0</property>
+    <property id="layout" type="number">0</property>
 
     <!-- athlete profile: 0 = derived on the device from the ride (FTP 95% of best 20 min,
-         CP/W' from the best 1/5/20 min fit). A manual value, or the one pushed by the
+         CP/W' from the best 2/5/20 min fit). A manual value, or the one pushed by the
          coach, always wins. -->
     <property id="ftp" type="number">0</property>
     <property id="cp" type="number">0</property>
@@ -20,24 +22,37 @@
     <property id="profileVersion" type="number">0</property>
     <property id="profileDate" type="string">-</property>
 
-    <!-- pages -->
+    <!-- heart rate ceiling: no API exposes the max HR to a data field -->
+    <property id="hrMax" type="number">190</property>
+
+    <!-- pages: Weather, Workout and Bike are auto pages, on by default and shown
+         only when the ride has the data -->
     <property id="pageRide" type="boolean">true</property>
     <property id="pageEffort" type="boolean">true</property>
-    <property id="pageWeather" type="boolean">false</property>
+    <property id="pageWeather" type="boolean">true</property>
     <property id="pageLap" type="boolean">true</property>
     <property id="pageAnalysis" type="boolean">true</property>
-    <property id="pageBody" type="boolean">false</property>
+    <property id="pageBody" type="boolean">true</property>
     <property id="pageWorkout" type="boolean">true</property>
     <property id="pageBike" type="boolean">true</property>
 
-    <!-- ride tiles -->
-    <property id="tile1" type="string">time</property>
-    <property id="tile2" type="string">distance</property>
-    <property id="tile3" type="string">kj</property>
-    <property id="tile4" type="string">cadence</property>
+    <!-- ride tiles: the id is the index in VALUE_KEYS (Values.mc) -->
+    <property id="tile1" type="number">0</property>
+    <property id="tile2" type="number">2</property>
+    <property id="tile3" type="number">13</property>
+    <property id="tile4" type="number">28</property>
+
+    <!-- units and gear format -->
+    <property id="tempUnit" type="number">0</property>
+    <property id="windUnit" type="number">0</property>
+    <property id="gearFormat" type="number">0</property>
 
     <!-- body / fueling -->
     <property id="carbTargetGh" type="number">90</property>
     <property id="eatReminderKj" type="number">300</property>
     <property id="bottleMl" type="number">750</property>
+
+    <!-- workout: a data field cannot read the device workout, so the interval is manual -->
+    <property id="wTarget" type="number">0</property>
+    <property id="wStepSec" type="number">300</property>
 </properties>
